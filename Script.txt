@@ -21,7 +21,8 @@ local whitelist =
 "i_st4yz",
 "BroknAngels6",
 "Robloxianj8v8q3i6g",
-"N_mp666"
+"N_mp666",
+"rmf93062"
 }
 -- 检查用户是否在白名单中
 local function isWhitelisted(player)
