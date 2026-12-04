@@ -22,7 +22,9 @@ local whitelist =
 "BroknAngels6",
 "Robloxianj8v8q3i6g",
 "N_mp666",
-"rmf93062"
+"rmf93062",
+"zzbqazplm09871",
+"goku1259962"
 }
 -- 检查用户是否在白名单中
 local function isWhitelisted(player)
