@@ -4333,7 +4333,7 @@ local function buildPlayerDataUI()
     refreshBtn.Font = Enum.Font.SourceSans
     refreshBtn.TextSize = 13
     refreshBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    refreshBtn.Text = "Làm mới"
+    refreshBtn.Text = "Save"
     refreshBtn.Parent = titleBar
 
     local closeBtn = Instance.new("TextButton")
