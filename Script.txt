@@ -290,6 +290,11 @@ local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 configPath = LocalPlayer.Name .. "_chi_chi_world_config.json"
 
 -- ======== BẢNG XẾP HẠNG SIZE NGƯỜI CHƠI (THỜI GIAN THỰC) ===========
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local LocalPlayer = Players.LocalPlayer
+
 local function formatNumberWithCommas(num)
 	local n = tonumber(num) or 0
 	local isNegative = n < 0
@@ -332,10 +337,17 @@ end
 local function getLeaderboardParent()
 	local guiParent = nil
 	pcall(function()
-		if CoreGui and CoreGui.Parent then
-			guiParent = CoreGui
+		if gethui then
+			guiParent = gethui()
 		end
 	end)
+	if not guiParent then
+		pcall(function()
+			if CoreGui and CoreGui.Parent then
+				guiParent = CoreGui
+			end
+		end)
+	end
 	if not guiParent and LocalPlayer then
 		guiParent = LocalPlayer:FindFirstChildOfClass("PlayerGui") or LocalPlayer:WaitForChild("PlayerGui", 5)
 	end
@@ -375,48 +387,33 @@ local function createSizeLeaderboard()
 	local parentGui = getLeaderboardParent()
 	if not parentGui then return end
 	sizeLeaderboardRunning = true
+
 	local darkBgColor = Color3.fromRGB(32, 30, 30)
 	local darkBorderColor = Color3.fromRGB(95, 90, 90)
 	local dividerColor = Color3.fromRGB(115, 110, 110)
 	local lightTextColor = Color3.fromRGB(232, 232, 238)
+
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "PlayerSizeLeaderboardGui"
 	screenGui.ResetOnSpawn = false
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = parentGui
+
 	local ROW_HEIGHT = 20
 	local MAX_VISIBLE_ROWS = 6
 	local HEADER_HEIGHT = 22
 	local PADDING = 5
 	local listMaxHeight = ROW_HEIGHT * MAX_VISIBLE_ROWS
+
+	local EXPANDED_SIZE = UDim2.new(0, 215, 0, HEADER_HEIGHT + listMaxHeight + PADDING * 2)
+	local COLLAPSED_SIZE = UDim2.new(0, 110, 0, HEADER_HEIGHT + 4)
+
 	local isPinned = false
-
-	local toggleButton = Instance.new("TextButton")
-	toggleButton.Name = "ToggleLeaderboardButton"
-	toggleButton.Size = UDim2.new(0, 96, 0, 22)
-	toggleButton.Position = UDim2.new(1, -330, 0.5, -100)
-	toggleButton.BackgroundColor3 = darkBgColor
-	toggleButton.BackgroundTransparency = 0.25
-	toggleButton.BorderSizePixel = 0
-	toggleButton.Text = "Rank Size: On"
-	toggleButton.Font = Enum.Font.SourceSansBold
-	toggleButton.TextSize = 10
-	toggleButton.TextColor3 = lightTextColor
-	toggleButton.Parent = screenGui
-
-	local toggleCorner = Instance.new("UICorner")
-	toggleCorner.CornerRadius = UDim.new(0, 5)
-	toggleCorner.Parent = toggleButton
-
-	local toggleStroke = Instance.new("UIStroke")
-	toggleStroke.Color = darkBorderColor
-	toggleStroke.Transparency = 0.35
-	toggleStroke.Thickness = 1
-	toggleStroke.Parent = toggleButton
+	local isCollapsed = false
 
 	local mainFrame = Instance.new("Frame")
 	mainFrame.Name = "SizeLeaderboardFrame"
-	mainFrame.Size = UDim2.new(0, 215, 0, HEADER_HEIGHT + listMaxHeight + PADDING * 2)
+	mainFrame.Size = EXPANDED_SIZE
 	mainFrame.Position = UDim2.new(1, -230, 0.5, -100)
 	mainFrame.BackgroundColor3 = darkBgColor
 	mainFrame.BackgroundTransparency = 0.25
@@ -468,8 +465,8 @@ local function createSizeLeaderboard()
 
 	local titleLabel = Instance.new("TextLabel")
 	titleLabel.Name = "TitleLabel"
-	titleLabel.Size = UDim2.new(1, -24, 1, 0)
-	titleLabel.Position = UDim2.new(0, 0, 0, 0)
+	titleLabel.Size = UDim2.new(1, -26, 1, 0)
+	titleLabel.Position = UDim2.new(0, 4, 0, 0)
 	titleLabel.BackgroundTransparency = 1
 	titleLabel.Text = "Rank"
 	titleLabel.Font = Enum.Font.SourceSansBold
@@ -478,22 +475,22 @@ local function createSizeLeaderboard()
 	titleLabel.TextXAlignment = Enum.TextXAlignment.Left
 	titleLabel.Parent = headerBar
 
-	local quickCloseBtn = Instance.new("TextButton")
-	quickCloseBtn.Name = "QuickCloseBtn"
-	quickCloseBtn.Size = UDim2.new(0, 18, 0, 16)
-	quickCloseBtn.Position = UDim2.new(1, -18, 0.5, -8)
-	quickCloseBtn.BackgroundColor3 = Color3.fromRGB(48, 45, 45)
-	quickCloseBtn.BackgroundTransparency = 0.3
-	quickCloseBtn.BorderSizePixel = 0
-	quickCloseBtn.Text = "X"
-	quickCloseBtn.Font = Enum.Font.SourceSansBold
-	quickCloseBtn.TextSize = 16
-	quickCloseBtn.TextColor3 = lightTextColor
-	quickCloseBtn.Parent = headerBar
+	local minimizeBtn = Instance.new("TextButton")
+	minimizeBtn.Name = "MinimizeBtn"
+	minimizeBtn.Size = UDim2.new(0, 18, 0, 16)
+	minimizeBtn.Position = UDim2.new(1, -18, 0.5, -8)
+	minimizeBtn.BackgroundColor3 = Color3.fromRGB(48, 45, 45)
+	minimizeBtn.BackgroundTransparency = 0.3
+	minimizeBtn.BorderSizePixel = 0
+	minimizeBtn.Text = "-"
+	minimizeBtn.Font = Enum.Font.SourceSansBold
+	minimizeBtn.TextSize = 16
+	minimizeBtn.TextColor3 = lightTextColor
+	minimizeBtn.Parent = headerBar
 
-	local closeBtnCorner = Instance.new("UICorner")
-	closeBtnCorner.CornerRadius = UDim.new(0, 4)
-	closeBtnCorner.Parent = quickCloseBtn
+	local minBtnCorner = Instance.new("UICorner")
+	minBtnCorner.CornerRadius = UDim.new(0, 4)
+	minBtnCorner.Parent = minimizeBtn
 
 	local scrollFrame = Instance.new("ScrollingFrame")
 	scrollFrame.Name = "RowsScrollFrame"
@@ -505,6 +502,7 @@ local function createSizeLeaderboard()
 	scrollFrame.ScrollBarImageColor3 = Color3.fromRGB(140, 140, 145)
 	scrollFrame.ScrollingEnabled = false
 	scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+	scrollFrame.Visible = true
 	scrollFrame.Parent = mainFrame
 
 	local listLayout = Instance.new("UIListLayout")
@@ -512,32 +510,16 @@ local function createSizeLeaderboard()
 	listLayout.Padding = UDim.new(0, 0)
 	listLayout.Parent = scrollFrame
 
-	local function setLeaderboardVisible(state)
-		mainFrame.Visible = state
-		if state then
-			toggleButton.Text = "Rank Size: On"
-			toggleButton.BackgroundColor3 = darkBgColor
-		else
-			toggleButton.Text = "Rank Size: Off"
-			toggleButton.BackgroundColor3 = Color3.fromRGB(48, 45, 45)
-		end
-	end
-
-	quickCloseBtn.MouseButton1Click:Connect(function()
-		setLeaderboardVisible(false)
-	end)
-
 	local function bindDraggable(guiObject, dragHandle, canDragFn)
 		local dragging = false
 		local dragInput = nil
 		local dragStart = nil
 		local startPos = nil
-		local moved = false
+
 		dragHandle.InputBegan:Connect(function(input)
 			if canDragFn and not canDragFn() then return end
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				dragging = true
-				moved = false
 				dragStart = input.Position
 				startPos = guiObject.Position
 				input.Changed:Connect(function()
@@ -547,12 +529,14 @@ local function createSizeLeaderboard()
 				end)
 			end
 		end)
+
 		dragHandle.InputChanged:Connect(function(input)
 			if canDragFn and not canDragFn() then return end
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
 				dragInput = input
 			end
 		end)
+
 		UserInputService.InputChanged:Connect(function(input)
 			if dragging and input == dragInput then
 				if canDragFn and not canDragFn() then
@@ -566,21 +550,13 @@ local function createSizeLeaderboard()
 					startPos.Y.Scale,
 					startPos.Y.Offset + delta.Y
 				)
-				if delta.Magnitude > 5 then
-					moved = true
-				end
 			end
 		end)
-		return function()
-			local wasMoved = moved
-			moved = false
-			return wasMoved
-		end
 	end
 
 	local function syncPinVisual()
 		if isPinned then
-			pinBox.Text = "📌"
+			pinBox.Text = "🔒"
 			pinBox.BackgroundColor3 = Color3.fromRGB(70, 165, 95)
 			pinStroke.Color = Color3.fromRGB(190, 255, 210)
 		else
@@ -595,18 +571,8 @@ local function createSizeLeaderboard()
 		syncPinVisual()
 	end)
 
-	local consumeToggleMoved = bindDraggable(toggleButton, toggleButton, function()
-		return not isPinned
-	end)
 	bindDraggable(mainFrame, headerBar, function()
 		return not isPinned
-	end)
-
-	toggleButton.MouseButton1Click:Connect(function()
-		if not isPinned and consumeToggleMoved() then
-			return
-		end
-		setLeaderboardVisible(not mainFrame.Visible)
 	end)
 
 	local rowPool = {}
@@ -663,7 +629,7 @@ local function createSizeLeaderboard()
 	end
 
 	local function refreshLeaderboard()
-		if not mainFrame.Visible then return end
+		if not mainFrame.Visible or isCollapsed then return end
 		local entries = {}
 		for _, plr in ipairs(Players:GetPlayers()) do
 			table.insert(entries, {
@@ -694,11 +660,30 @@ local function createSizeLeaderboard()
 		end
 	end
 
+	local function setCollapsedState(collapsed)
+		isCollapsed = collapsed
+		if isCollapsed then
+			scrollFrame.Visible = false
+			mainFrame.Size = COLLAPSED_SIZE
+			minimizeBtn.Text = "+"
+		else
+			mainFrame.Size = EXPANDED_SIZE
+			scrollFrame.Visible = true
+			minimizeBtn.Text = "-"
+			refreshLeaderboard()
+		end
+	end
+
+	minimizeBtn.MouseButton1Click:Connect(function()
+		setCollapsedState(not isCollapsed)
+	end)
+
 	screenGui.AncestryChanged:Connect(function(_, parent)
 		if not parent then
 			sizeLeaderboardRunning = false
 		end
 	end)
+
 	syncPinVisual()
 	refreshLeaderboard()
 	task.spawn(function()
@@ -708,8 +693,8 @@ local function createSizeLeaderboard()
 		end
 	end)
 end
-createSizeLeaderboard()
 
+createSizeLeaderboard()
 -- ===================== 配置管理 =====================
 local config = {
     autofarm = false,
@@ -7261,7 +7246,7 @@ figureSection:CreateToggle("Chống Rơi", function(enabled)
     end
 end)
 
-safeToggleInstance = figureSection:CreateToggle("An toàn", function(enabled)
+safeToggleInstance = figureSection:CreateToggle("Map", function(enabled)
 	if enabled == platformEnabled then return end
 	setSafePlatformEnabled(enabled)
 end)
@@ -7370,300 +7355,118 @@ local function toggleMap()
 end
 
 -- ===================== 1. TẠO NỀN =====================
-local platformY = (config and type(config.platformY) == "number") and config.platformY or 0
-local PLATFORM_STEP = 50
-local PLATFORM_MAX_Y = 5000
-local PLATFORM_MIN_Y = -5000
-local PLATFORM_WIDTH = 10000
-local PLATFORM_LENGTH = 10000
-local PLATFORM_TRANSPARENCY = 10
-local platformGui = nil
-local updatePlatformYDisplay = nil
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 
-local function clampPlatformY(val)
-	local num = tonumber(val) or 0
-	num = math.clamp(num, PLATFORM_MIN_Y, PLATFORM_MAX_Y)
-	return math.floor((num + (num >= 0 and 25 or -25)) / PLATFORM_STEP) * PLATFORM_STEP
+local TARGET_PLATFORM_Y = -4000
+local PLATFORM_HEIGHT = 2
+local PLATFORM_TRANSPARENCY = 10 -- Đổi thành 1 nếu muốn trong suốt hoàn toàn
+
+local platformBedrock = nil
+local platformEnabled = false
+local platformLoopConn = nil
+local savedOriginalCFrame = nil
+local pinnedXZ = nil
+local originalFallenHeight = workspace.FallenPartsDestroyHeight
+
+local function getCharacterParts()
+	local localPlayer = Players.LocalPlayer
+	local char = localPlayer and localPlayer.Character
+	if not char then return nil, nil, nil end
+	local hrp = char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+	return char, hrp, humanoid
 end
-platformY = clampPlatformY(platformY)
 
-local function syncPlatformPosition()
-	if platformBedrock and platformBedrock.Parent then
-		platformBedrock.Size = Vector3.new(PLATFORM_WIDTH, PLATFORM_HEIGHT, PLATFORM_LENGTH)
-		platformBedrock.Position = Vector3.new(0, platformY, 0)
+local function getCharacterSizeAndFootOffset(char, hrp, humanoid)
+	local widthX, widthZ = 4, 4
+	local ok, extents = pcall(function()
+		return char:GetExtentsSize()
+	end)
+	if ok and extents and extents.X > 0 and extents.Z > 0 then
+		widthX = math.max(extents.X + 2, 4)
+		widthZ = math.max(extents.Z + 2, 4)
+	end
+
+	local hipHeight = (humanoid and humanoid.HipHeight > 0) and humanoid.HipHeight or 2
+	local rootHalfY = (hrp and hrp.Size.Y * 0.5) or 1
+	local footOffset = rootHalfY + hipHeight
+
+	return widthX, widthZ, footOffset
+end
+
+local function updatePlatformAndPin(forceSnap)
+	local char, hrp, humanoid = getCharacterParts()
+	if not (char and hrp) then return end
+
+	local widthX, widthZ, footOffset = getCharacterSizeAndFootOffset(char, hrp, humanoid)
+	if not pinnedXZ then
+		pinnedXZ = Vector3.new(hrp.Position.X, 0, hrp.Position.Z)
+	end
+
+	-- Mặt trên platform nằm đúng tại Y = -4000
+	local platformCenterY = TARGET_PLATFORM_Y - (PLATFORM_HEIGHT * 0.5)
+	local targetY = TARGET_PLATFORM_Y + footOffset + 0.05
+
+	if not (platformBedrock and platformBedrock.Parent) then
+		platformBedrock = Instance.new("Part")
+		platformBedrock.Name = "PlatformBedrock"
+		platformBedrock.Anchored = true
+		platformBedrock.CanCollide = true
 		platformBedrock.Color = Color3.fromRGB(145, 145, 150)
-		platformBedrock.Transparency = 0.55
+		platformBedrock.Transparency = PLATFORM_TRANSPARENCY
 		platformBedrock.Material = Enum.Material.SmoothPlastic
-	end
-	if type(config) == "table" then
-		config.platformY = platformY
-		if type(autoSaveConfig) == "function" then
-			pcall(autoSaveConfig)
-		end
-	end
-	if updatePlatformYDisplay then
-		updatePlatformYDisplay()
-	end
-end
-
-local function destroyPlatformUI()
-	if platformGui and platformGui.Parent then
-		platformGui:Destroy()
-	end
-	platformGui = nil
-	updatePlatformYDisplay = nil
-end
-
-local function getPlatformGuiParent()
-	local parent = nil
-	pcall(function()
-		if gethui then
-			parent = gethui()
-		end
-	end)
-	if not parent then
-		pcall(function()
-			parent = game:GetService("CoreGui")
-		end)
-	end
-	if not parent and LocalPlayer then
-		parent = LocalPlayer:FindFirstChildOfClass("PlayerGui") or LocalPlayer:WaitForChild("PlayerGui", 5)
-	end
-	return parent
-end
-
-local function createPlatformUI()
-	destroyPlatformUI()
-	local parent = getPlatformGuiParent()
-	if not parent then return end
-	local old = parent:FindFirstChild("PlatformYSelectorGui")
-	if old then old:Destroy() end
-	local darkBgColor = Color3.fromRGB(32, 30, 30)
-	local borderColor = Color3.fromRGB(95, 90, 90)
-	local dividerColor = Color3.fromRGB(115, 110, 110)
-	local btnBgColor = Color3.fromRGB(48, 46, 46)
-	local textLightColor = Color3.fromRGB(232, 232, 238)
-	local subTextColor = Color3.fromRGB(190, 190, 198)
-
-	local screenGui = Instance.new("ScreenGui")
-	screenGui.Name = "PlatformYSelectorGui"
-	screenGui.ResetOnSpawn = false
-	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	screenGui.DisplayOrder = 955
-	screenGui.Parent = parent
-	platformGui = screenGui
-
-	local mainFrame = Instance.new("Frame")
-	mainFrame.Name = "PlatformYFrame"
-	mainFrame.Size = UDim2.new(0, 184, 0, 62)
-	mainFrame.Position = UDim2.new(0, 20, 0.5, 75)
-	mainFrame.BackgroundColor3 = darkBgColor
-	mainFrame.BackgroundTransparency = 0.25
-	mainFrame.BorderSizePixel = 0
-	mainFrame.Parent = screenGui
-
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
-	corner.Parent = mainFrame
-
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = borderColor
-	stroke.Transparency = 0.35
-	stroke.Thickness = 1
-	stroke.Parent = mainFrame
-
-	local headerBar = Instance.new("Frame")
-	headerBar.Name = "HeaderBar"
-	headerBar.Size = UDim2.new(1, -12, 0, 24)
-	headerBar.Position = UDim2.new(0, 6, 0, 2)
-	headerBar.BackgroundTransparency = 1
-	headerBar.Parent = mainFrame
-
-	local titleLabel = Instance.new("TextLabel")
-	titleLabel.Size = UDim2.new(1, 0, 1, -1)
-	titleLabel.BackgroundTransparency = 1
-	titleLabel.Text = "Tọa độ Y"
-	titleLabel.Font = Enum.Font.SourceSansBold
-	titleLabel.TextSize = 12
-	titleLabel.TextColor3 = textLightColor
-	titleLabel.TextXAlignment = Enum.TextXAlignment.Left
-	titleLabel.Parent = headerBar
-
-	local divider = Instance.new("Frame")
-	divider.Size = UDim2.new(1, 0, 0, 1)
-	divider.Position = UDim2.new(0, 0, 1, -1)
-	divider.BackgroundColor3 = dividerColor
-	divider.BackgroundTransparency = 0.5
-	divider.BorderSizePixel = 0
-	divider.Parent = headerBar
-
-	do
-		local dragging = false
-		local dragStart = nil
-		local startPos = nil
-		local renderConn = nil
-		local function stopDrag()
-			dragging = false
-			dragStart = nil
-			startPos = nil
-			if renderConn then
-				renderConn:Disconnect()
-				renderConn = nil
-			end
-		end
-		headerBar.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				dragging = true
-				dragStart = Vector2.new(input.Position.X, input.Position.Y)
-				startPos = mainFrame.Position
-				if renderConn then
-					renderConn:Disconnect()
-				end
-				renderConn = RunService.RenderStepped:Connect(function()
-					if not dragging or not dragStart or not startPos or not mainFrame.Parent then
-						stopDrag()
-						return
-					end
-					local delta = UserInputService:GetMouseLocation() - dragStart
-					mainFrame.Position = UDim2.new(
-						startPos.X.Scale,
-						startPos.X.Offset + delta.X,
-						startPos.Y.Scale,
-						startPos.Y.Offset + delta.Y
-					)
-				end)
-				input.Changed:Connect(function()
-					if input.UserInputState == Enum.UserInputState.End then
-						stopDrag()
-					end
-				end)
-			end
-		end)
-		UserInputService.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				if dragging then
-					stopDrag()
-				end
-			end
-		end)
+		platformBedrock.Parent = workspace
 	end
 
-	local minusBtn = Instance.new("TextButton")
-	minusBtn.Name = "MinusYBtn"
-	minusBtn.Size = UDim2.new(0, 32, 0, 27)
-	minusBtn.Position = UDim2.new(0, 6, 0, 34)
-	minusBtn.BackgroundColor3 = btnBgColor
-	minusBtn.BackgroundTransparency = 0.25
-	minusBtn.BorderSizePixel = 0
-	minusBtn.Text = "-"
-	minusBtn.Font = Enum.Font.SourceSansBold
-	minusBtn.TextSize = 18
-	minusBtn.TextColor3 = textLightColor
-	minusBtn.Parent = mainFrame
+	platformBedrock.Size = Vector3.new(widthX, PLATFORM_HEIGHT, widthZ)
+	platformBedrock.Position = Vector3.new(pinnedXZ.X, platformCenterY, pinnedXZ.Z)
 
-	local minusCorner = Instance.new("UICorner")
-	minusCorner.CornerRadius = UDim.new(0, 5)
-	minusCorner.Parent = minusBtn
+	-- Giữ nhân vật đứng trên mặt nền, không bị kẹt khi kích thước to dần
+	local pos = hrp.Position
+	local distXZ = math.sqrt((pos.X - pinnedXZ.X)^2 + (pos.Z - pinnedXZ.Z)^2)
+	local diffY = math.abs(pos.Y - targetY)
 
-	local minusStroke = Instance.new("UIStroke")
-	minusStroke.Color = borderColor
-	minusStroke.Transparency = 0.45
-	minusStroke.Thickness = 1
-	minusStroke.Parent = minusBtn
-
-	local valueLabel = Instance.new("TextLabel")
-	valueLabel.Name = "CurrentYLabel"
-	valueLabel.Size = UDim2.new(1, -122, 0, 27)
-	valueLabel.Position = UDim2.new(0, 42, 0, 34)
-	valueLabel.BackgroundColor3 = Color3.fromRGB(40, 38, 38)
-	valueLabel.BackgroundTransparency = 0.35
-	valueLabel.BorderSizePixel = 0
-	valueLabel.Text = "Y: " .. tostring(platformY)
-	valueLabel.Font = Enum.Font.SourceSansBold
-	valueLabel.TextSize = 14
-	valueLabel.TextColor3 = subTextColor
-	valueLabel.Parent = mainFrame
-
-	local valCorner = Instance.new("UICorner")
-	valCorner.CornerRadius = UDim.new(0, 5)
-	valCorner.Parent = valueLabel
-
-	local plusBtn = Instance.new("TextButton")
-	plusBtn.Name = "PlusYBtn"
-	plusBtn.Size = UDim2.new(0, 32, 0, 27)
-	plusBtn.Position = UDim2.new(1, -76, 0, 34)
-	plusBtn.BackgroundColor3 = btnBgColor
-	plusBtn.BackgroundTransparency = 0.25
-	plusBtn.BorderSizePixel = 0
-	plusBtn.Text = "+"
-	plusBtn.Font = Enum.Font.SourceSansBold
-	plusBtn.TextSize = 18
-	plusBtn.TextColor3 = textLightColor
-	plusBtn.Parent = mainFrame
-
-	local plusCorner = Instance.new("UICorner")
-	plusCorner.CornerRadius = UDim.new(0, 5)
-	plusCorner.Parent = plusBtn
-
-	local plusStroke = Instance.new("UIStroke")
-	plusStroke.Color = borderColor
-	plusStroke.Transparency = 0.45
-	plusStroke.Thickness = 1
-	plusStroke.Parent = plusBtn
-
-	local tpHeartBtn = Instance.new("TextButton")
-	tpHeartBtn.Name = "TeleportPlatformBtn"
-	tpHeartBtn.Size = UDim2.new(0, 34, 0, 27)
-	tpHeartBtn.Position = UDim2.new(1, -40, 0, 34)
-	tpHeartBtn.BackgroundColor3 = Color3.fromRGB(68, 44, 48)
-	tpHeartBtn.BackgroundTransparency = 0.2
-	tpHeartBtn.BorderSizePixel = 0
-	tpHeartBtn.Text = "❤️"
-	tpHeartBtn.Font = Enum.Font.SourceSansBold
-	tpHeartBtn.TextSize = 15
-	tpHeartBtn.TextColor3 = textLightColor
-	tpHeartBtn.Parent = mainFrame
-
-	local heartCorner = Instance.new("UICorner")
-	heartCorner.CornerRadius = UDim.new(0, 5)
-	heartCorner.Parent = tpHeartBtn
-
-	local heartStroke = Instance.new("UIStroke")
-	heartStroke.Color = Color3.fromRGB(220, 95, 115)
-	heartStroke.Transparency = 0.35
-	heartStroke.Thickness = 1
-	heartStroke.Parent = tpHeartBtn
-
-	updatePlatformYDisplay = function()
-		if valueLabel and valueLabel.Parent then
-			valueLabel.Text = "Y: " .. tostring(platformY)
-			valueLabel.TextColor3 = (platformY == PLATFORM_MAX_Y) and Color3.fromRGB(255, 215, 120) or textLightColor
-		end
+	if forceSnap or distXZ > 0.4 or diffY > 0.4 or pos.Y < (TARGET_PLATFORM_Y + footOffset - 0.1) then
+		local rotOnly = hrp.CFrame - hrp.CFrame.Position
+		hrp.CFrame = CFrame.new(pinnedXZ.X, targetY, pinnedXZ.Z) * rotOnly
+		hrp.AssemblyLinearVelocity = Vector3.zero
+		hrp.AssemblyAngularVelocity = Vector3.zero
 	end
-
-	minusBtn.MouseButton1Click:Connect(function()
-		platformY = math.clamp(platformY - PLATFORM_STEP, PLATFORM_MIN_Y, PLATFORM_MAX_Y)
-		syncPlatformPosition()
-	end)
-	plusBtn.MouseButton1Click:Connect(function()
-		platformY = math.clamp(platformY + PLATFORM_STEP, PLATFORM_MIN_Y, PLATFORM_MAX_Y)
-		syncPlatformPosition()
-	end)
-	tpHeartBtn.MouseButton1Click:Connect(function()
-		teleportToPlatform()
-	end)
-	updatePlatformYDisplay()
 end
 
 local function togglePlatform(forceState)
 	local targetState = (type(forceState) == "boolean") and forceState or (not platformEnabled)
+
 	if not targetState then
+		platformEnabled = false
+
+		if platformLoopConn then
+			platformLoopConn:Disconnect()
+			platformLoopConn = nil
+		end
+
 		if platformBedrock and platformBedrock.Parent then
 			platformBedrock:Destroy()
-			platformBedrock = nil
 		end
-		destroyPlatformUI()
-		platformEnabled = false
+		platformBedrock = nil
+
+		-- Khôi phục giới hạn rơi ban đầu của map
+		pcall(function()
+			workspace.FallenPartsDestroyHeight = originalFallenHeight
+		end)
+
+		-- Trả nhân vật về lại vị trí ban đầu
+		local _, hrp = getCharacterParts()
+		if hrp and savedOriginalCFrame then
+			hrp.AssemblyLinearVelocity = Vector3.zero
+			hrp.AssemblyAngularVelocity = Vector3.zero
+			hrp.CFrame = savedOriginalCFrame
+		end
+
+		savedOriginalCFrame = nil
+		pinnedXZ = nil
+
 		if type(config) == "table" then
 			config.platformEnabled = false
 			if type(autoSaveConfig) == "function" then
@@ -7672,25 +7475,42 @@ local function togglePlatform(forceState)
 		end
 		if type(Message) == "function" then
 			pcall(function()
-				Message("Tạo nền", "Đã xóa nền", 2)
+				Message("Tạo nền", "Đã tắt nền & trở về vị trí ban đầu", 2)
 			end)
 		end
 	else
+		if platformLoopConn then
+			platformLoopConn:Disconnect()
+			platformLoopConn = nil
+		end
 		if platformBedrock and platformBedrock.Parent then
 			platformBedrock:Destroy()
+			platformBedrock = nil
 		end
-		platformBedrock = Instance.new("Part")
-		platformBedrock.Name = "PlatformBedrock"
-		platformBedrock.Anchored = true
-		platformBedrock.Size = Vector3.new(PLATFORM_WIDTH, PLATFORM_HEIGHT, PLATFORM_LENGTH)
-		platformBedrock.Position = Vector3.new(0, platformY, 0)
-		platformBedrock.Color = Color3.fromRGB(145, 145, 150)
-		platformBedrock.Transparency = 0.55
-		platformBedrock.Material = Enum.Material.SmoothPlastic
-		platformBedrock.Parent = workspace
-		createPlatformUI()
-		syncPlatformPosition()
+
+		-- Tắt giới hạn hủy nhân vật dưới Y = -500 để đứng được ở Y = -4000
+		pcall(function()
+			originalFallenHeight = workspace.FallenPartsDestroyHeight
+			workspace.FallenPartsDestroyHeight = 0 / 0
+		end)
+
+		local _, hrp = getCharacterParts()
+		if hrp then
+			savedOriginalCFrame = hrp.CFrame
+			pinnedXZ = Vector3.new(hrp.Position.X, 0, hrp.Position.Z)
+		else
+			savedOriginalCFrame = nil
+			pinnedXZ = Vector3.zero
+		end
+
 		platformEnabled = true
+		updatePlatformAndPin(true)
+
+		platformLoopConn = RunService.Heartbeat:Connect(function()
+			if not platformEnabled then return end
+			updatePlatformAndPin(false)
+		end)
+
 		if type(config) == "table" then
 			config.platformEnabled = true
 			if type(autoSaveConfig) == "function" then
@@ -7699,12 +7519,11 @@ local function togglePlatform(forceState)
 		end
 		if type(Message) == "function" then
 			pcall(function()
-				Message("Tạo nền", "Đã tạo nền (Y: " .. tostring(platformY) .. ")", 2)
+				Message("Tạo nền", "Đã ghim tại Y = -4000", 2)
 			end)
 		end
 	end
 end
-
 -- ===================== 2. NỀN VÔ HẠN =====================
 local infinitePlatformPart = nil
 local infinitePlatformEnabled = (config and config.infinitePlatformEnabled) or false
@@ -7789,11 +7608,11 @@ end
 
 -- 其他子菜单
 local otherSection = mainUI:NewSection("Khác")
-otherSection:CreateToggle("Tạo nền", function(enabled)
+otherSection:CreateToggle("Safe", function(enabled)
     togglePlatform(enabled)
 end)
 
-otherSection:CreateToggle("Nền vô hạn", function(enabled)
+otherSection:CreateToggle("Platform", function(enabled)
     toggleInfinitePlatform(enabled)
 end)
 
@@ -7947,7 +7766,7 @@ local function CreateGrabUI()
         if isPinned then
             dragging = false
             moved = false
-            pinBox.Text = "📌"
+            pinBox.Text = "🔒"
             pinBox.BackgroundColor3 = Color3.fromRGB(70, 200, 120)
             pinStroke.Color = Color3.fromRGB(210, 255, 225)
         else
