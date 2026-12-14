@@ -4956,13 +4956,43 @@ local function createPinControlPanel()
 end
 createPinControlPanel()
 
+local Players = game:GetService("Players")
+
+local gravityLockEnabled = false
+local gravityLockConnection = nil
+local originalGravity = workspace.Gravity -- Lưu trọng lực ban đầu của map
+
+local function resetCharacterPhysics()
+    local player = Players.LocalPlayer
+    local char = player and player.Character
+    if not char then return end
+
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+
+    if hrp and hrp:IsA("BasePart") then
+        hrp.AssemblyLinearVelocity = Vector3.zero
+        hrp.AssemblyAngularVelocity = Vector3.zero
+    end
+
+    if humanoid then
+        humanoid.PlatformStand = false
+        humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+    end
+end
+
 local function toggleGravityLock(enabled)
     if enabled then
         if gravityLockConnection then
             task.cancel(gravityLockConnection)
             gravityLockConnection = nil
         end
-        
+
+        -- Cập nhật lại trọng lực gốc nếu đang không ở trạng thái khóa
+        if not gravityLockEnabled then
+            originalGravity = workspace.Gravity
+        end
+
         gravityLockEnabled = true
         gravityLockConnection = task.spawn(function()
             while gravityLockEnabled do
@@ -4977,10 +5007,14 @@ local function toggleGravityLock(enabled)
             task.cancel(gravityLockConnection)
             gravityLockConnection = nil
         end
+
+        -- Trả trọng lực và trạng thái vật lý nhân vật về ban đầu
+        workspace.Gravity = originalGravity or 196.2
+        resetCharacterPhysics()
+
         Message("Gravity", "Đã tắt Gravity", 2)
     end
 end
-
 local function grabForwardObject()
     local char = LocalPlayer.Character
     if not char then return end
