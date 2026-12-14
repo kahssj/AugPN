@@ -1,4 +1,3 @@
-
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local VirtualUser = game:GetService("VirtualUser")
@@ -26,10 +25,9 @@ local whitelist =
 "N_mp666",
 "rmf93062"
 }
--- 检查用户是否在白名单中
+
 local function isWhitelisted(player)
     if not player then return false end
-    -- 检查用户名
     local playerName = player.Name
     for _, whitelisted in ipairs(whitelist) do
         if whitelisted == playerName then
@@ -38,24 +36,20 @@ local function isWhitelisted(player)
     end
     return false
 end
--- 显示白名单提示
+
 local function showWhitelistWarning()
-    local TweenService = game:GetService("TweenService")
-    
     local whitelistGui = Instance.new("ScreenGui")
     whitelistGui.Name = "WhitelistGui"
     whitelistGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     whitelistGui.ResetOnSpawn = false
     whitelistGui.Parent = CoreGui
     
-    -- 背景遮罩
     local backgroundOverlay = Instance.new("Frame")
     backgroundOverlay.Size = UDim2.new(1, 0, 1, 0)
     backgroundOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
     backgroundOverlay.BackgroundTransparency = 0.7
     backgroundOverlay.Parent = whitelistGui
     
-    -- 主窗口
     local mainFrame = Instance.new("Frame")
     mainFrame.Name = "MainFrame"
     mainFrame.Size = UDim2.new(0, 450, 0, 250)
@@ -64,25 +58,21 @@ local function showWhitelistWarning()
     mainFrame.BorderSizePixel = 0
     mainFrame.Parent = whitelistGui
     
-    -- 窗口圆角
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 12)
     corner.Parent = mainFrame
     
-    -- 窗口阴影
     local shadow = Instance.new("UIStroke")
     shadow.Color = Color3.fromRGB(0, 0, 0)
     shadow.Transparency = 0.6
     shadow.Thickness = 6
     shadow.Parent = mainFrame
     
-    -- 顶部蓝色条
     local topBar = Instance.new("Frame")
     topBar.Size = UDim2.new(1, 0, 0, 8)
     topBar.BackgroundColor3 = Color3.fromRGB(60, 120, 220)
     topBar.Parent = mainFrame
     
-    -- 信息图标
     local infoIcon = Instance.new("TextLabel")
     infoIcon.Size = UDim2.new(0, 60, 0, 60)
     infoIcon.Position = UDim2.new(0.5, -30, 0, 20)
@@ -99,7 +89,6 @@ local function showWhitelistWarning()
     iconCorner.CornerRadius = UDim.new(0.5, 0)
     iconCorner.Parent = infoIcon
     
-    -- 标题
     local titleLabel = Instance.new("TextLabel")
     titleLabel.Name = "TitleLabel"
     titleLabel.Size = UDim2.new(1, -40, 0, 30)
@@ -112,7 +101,6 @@ local function showWhitelistWarning()
     titleLabel.TextXAlignment = Enum.TextXAlignment.Center
     titleLabel.Parent = mainFrame
     
-    -- 消息内容
     local messageLabel = Instance.new("TextLabel")
     messageLabel.Name = "MessageLabel"
     messageLabel.Size = UDim2.new(1, -40, 0, 60)
@@ -127,14 +115,12 @@ local function showWhitelistWarning()
     messageLabel.TextWrapped = true
     messageLabel.Parent = mainFrame
     
-    -- 按钮容器
     local buttonContainer = Instance.new("Frame")
     buttonContainer.Size = UDim2.new(1, -40, 0, 40)
     buttonContainer.Position = UDim2.new(0, 20, 0, 190)
     buttonContainer.BackgroundTransparency = 1
     buttonContainer.Parent = mainFrame
     
-    -- 复制链接按钮
     local copyButton = Instance.new("TextButton")
     copyButton.Name = "CopyButton"
     copyButton.Size = UDim2.new(0.45, 0, 1, 0)
@@ -150,7 +136,6 @@ local function showWhitelistWarning()
     copyCorner.CornerRadius = UDim.new(0, 6)
     copyCorner.Parent = copyButton
     
-    -- 关闭按钮
     local closeButton = Instance.new("TextButton")
     closeButton.Name = "CloseButton"
     closeButton.Size = UDim2.new(0.45, 0, 1, 0)
@@ -166,7 +151,6 @@ local function showWhitelistWarning()
     closeCorner.CornerRadius = UDim.new(0, 6)
     closeCorner.Parent = closeButton
     
-    -- 动画效果
     mainFrame.Size = UDim2.new(0, 0, 0, 0)
     infoIcon.Size = UDim2.new(0, 0, 0, 0)
     titleLabel.TextTransparency = 1
@@ -176,23 +160,19 @@ local function showWhitelistWarning()
     closeButton.BackgroundTransparency = 1
     closeButton.TextTransparency = 1
     
-    -- 淡入背景
     TweenService:Create(backgroundOverlay, TweenInfo.new(0.3), {
         BackgroundTransparency = 0.7
     }):Play()
     
-    -- 窗口弹出动画
     TweenService:Create(mainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
         Size = UDim2.new(0, 450, 0, 250)
     }):Play()
     
-    -- 图标动画
     task.wait(0.2)
     TweenService:Create(infoIcon, TweenInfo.new(0.3, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), {
         Size = UDim2.new(0, 60, 0, 60)
     }):Play()
     
-    -- 文字淡入
     task.wait(0.1)
     TweenService:Create(titleLabel, TweenInfo.new(0.5), {
         TextTransparency = 0
@@ -203,7 +183,6 @@ local function showWhitelistWarning()
         TextTransparency = 0
     }):Play()
     
-    -- 按钮淡入
     task.wait(0.2)
     TweenService:Create(copyButton, TweenInfo.new(0.3), {
         BackgroundTransparency = 0
@@ -219,7 +198,6 @@ local function showWhitelistWarning()
         TextTransparency = 0
     }):Play()
     
-    -- 按钮悬停效果
     copyButton.MouseEnter:Connect(function()
         TweenService:Create(copyButton, TweenInfo.new(0.2), {
             BackgroundColor3 = Color3.fromRGB(70, 130, 230)
@@ -244,11 +222,9 @@ local function showWhitelistWarning()
         }):Play()
     end)
     
-    -- 复制链接功能
     copyButton.MouseButton1Click:Connect(function()
         setclipboard("discord.gg/kPN2Szg5E")
         
-        -- 显示复制成功提示
         local copyLabel = Instance.new("TextLabel")
         copyLabel.Size = UDim2.new(1, 0, 1, 0)
         copyLabel.BackgroundTransparency = 1
@@ -274,9 +250,7 @@ local function showWhitelistWarning()
         copyLabel:Destroy()
     end)
     
-    -- 关闭按钮功能
     closeButton.MouseButton1Click:Connect(function()
-        -- 淡出动画
         TweenService:Create(backgroundOverlay, TweenInfo.new(0.3), {
             BackgroundTransparency = 1
         }):Play()
@@ -293,7 +267,6 @@ local function showWhitelistWarning()
     return whitelistGui
 end
 
--- 检查并执行白名单逻辑
 local function checkWhitelist()
     local localPlayer = Players.LocalPlayer
     if not localPlayer then return false end
@@ -308,32 +281,24 @@ local function checkWhitelist()
     return false
 end
 
--- 执行白名单检查
 if checkWhitelist() then
-    -- 阻止脚本继续执行
     return
 end
 
 local Events = ReplicatedStorage:WaitForChild("Events")
-local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
-
--- 设置配置文件路径
 configPath = LocalPlayer.Name .. "_chi_chi_world_config.json"
-
 
 -- ======== BẢNG XẾP HẠNG SIZE NGƯỜI CHƠI (THỜI GIAN THỰC) ===========
 local function formatNumberWithCommas(num)
 	local n = tonumber(num) or 0
 	local isNegative = n < 0
 	n = math.abs(n)
-
 	local formatted = tostring(math.floor(n))
 	local k
 	repeat
 		formatted, k = string.gsub(formatted, "^(-?%d+)(%d%d%d)", "%1,%2")
 	until k == 0
-
 	if isNegative then
 		formatted = "-" .. formatted
 	end
@@ -342,8 +307,6 @@ end
 
 local function getPlayerSizeValue(player)
 	if not player then return 0 end
-
-	-- 1. Kiểm tra trong leaderstats (phổ biến nhất: Size / size)
 	local leaderstats = player:FindFirstChild("leaderstats")
 	if leaderstats then
 		local sizeStat = leaderstats:FindFirstChild("Size") or leaderstats:FindFirstChild("size")
@@ -352,8 +315,6 @@ local function getPlayerSizeValue(player)
 			return tonumber(val) or 0
 		end
 	end
-
-	-- 2. Kiểm tra Attribute trên Player hoặc Character
 	local attrSize = player:GetAttribute("Size") or player:GetAttribute("size")
 	if attrSize == nil and player.Character then
 		attrSize = player.Character:GetAttribute("Size") or player.Character:GetAttribute("size")
@@ -361,13 +322,10 @@ local function getPlayerSizeValue(player)
 	if attrSize ~= nil then
 		return tonumber(attrSize) or 0
 	end
-
-	-- 3. Kiểm tra ValueBase trực tiếp dưới Player hoặc Character (nếu game lưu riêng)
 	local directVal = player:FindFirstChild("Size", true) or (player.Character and player.Character:FindFirstChild("Size", true))
 	if directVal and directVal:IsA("ValueBase") then
 		return tonumber(directVal.Value) or 0
 	end
-
 	return 0
 end
 
@@ -400,7 +358,6 @@ local function cleanupDuplicateLeaderboards()
 			end
 		end
 	end)
-
 	for _, container in ipairs(targets) do
 		for _, child in ipairs(container:GetChildren()) do
 			if child.Name == "PlayerSizeLeaderboardGui" then
@@ -413,35 +370,27 @@ local function cleanupDuplicateLeaderboards()
 end
 
 local sizeLeaderboardRunning = false
-
 local function createSizeLeaderboard()
 	cleanupDuplicateLeaderboards()
-
 	local parentGui = getLeaderboardParent()
 	if not parentGui then return end
-
 	sizeLeaderboardRunning = true
-
 	local darkBgColor = Color3.fromRGB(32, 30, 30)
 	local darkBorderColor = Color3.fromRGB(95, 90, 90)
 	local dividerColor = Color3.fromRGB(115, 110, 110)
 	local lightTextColor = Color3.fromRGB(232, 232, 238)
-
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "PlayerSizeLeaderboardGui"
 	screenGui.ResetOnSpawn = false
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = parentGui
-
 	local ROW_HEIGHT = 20
 	local MAX_VISIBLE_ROWS = 6
 	local HEADER_HEIGHT = 22
 	local PADDING = 5
 	local listMaxHeight = ROW_HEIGHT * MAX_VISIBLE_ROWS
-
 	local isPinned = false
 
-	-- Nút Bật / Tắt bảng xếp hạng (kéo di chuyển được khi chưa ghim)
 	local toggleButton = Instance.new("TextButton")
 	toggleButton.Name = "ToggleLeaderboardButton"
 	toggleButton.Size = UDim2.new(0, 96, 0, 22)
@@ -465,7 +414,6 @@ local function createSizeLeaderboard()
 	toggleStroke.Thickness = 1
 	toggleStroke.Parent = toggleButton
 
-	-- Khung bảng xếp hạng chính
 	local mainFrame = Instance.new("Frame")
 	mainFrame.Name = "SizeLeaderboardFrame"
 	mainFrame.Size = UDim2.new(0, 215, 0, HEADER_HEIGHT + listMaxHeight + PADDING * 2)
@@ -487,7 +435,6 @@ local function createSizeLeaderboard()
 	frameStroke.Thickness = 1
 	frameStroke.Parent = mainFrame
 
-	-- Ô vuông nhỏ ở góc trên bên trái để ghim / mở khóa vị trí bảng
 	local pinBox = Instance.new("TextButton")
 	pinBox.Name = "PinLeaderboardBox"
 	pinBox.Size = UDim2.fromOffset(18, 18)
@@ -512,7 +459,6 @@ local function createSizeLeaderboard()
 	pinStroke.Thickness = 1
 	pinStroke.Parent = pinBox
 
-	-- Thanh tiêu đề (kéo thanh này để di chuyển toàn bộ bảng khi chưa ghim)
 	local headerBar = Instance.new("Frame")
 	headerBar.Name = "HeaderBar"
 	headerBar.Size = UDim2.new(1, -10, 0, HEADER_HEIGHT)
@@ -532,7 +478,6 @@ local function createSizeLeaderboard()
 	titleLabel.TextXAlignment = Enum.TextXAlignment.Left
 	titleLabel.Parent = headerBar
 
-	-- Nút thu gọn/tắt nhanh ngay trên góc bảng
 	local quickCloseBtn = Instance.new("TextButton")
 	quickCloseBtn.Name = "QuickCloseBtn"
 	quickCloseBtn.Size = UDim2.new(0, 18, 0, 16)
@@ -550,7 +495,6 @@ local function createSizeLeaderboard()
 	closeBtnCorner.CornerRadius = UDim.new(0, 4)
 	closeBtnCorner.Parent = quickCloseBtn
 
-	-- Khung cuộn danh sách (tự động có thanh cuộn khi > 6 dòng)
 	local scrollFrame = Instance.new("ScrollingFrame")
 	scrollFrame.Name = "RowsScrollFrame"
 	scrollFrame.Size = UDim2.new(1, -10, 0, listMaxHeight)
@@ -583,14 +527,12 @@ local function createSizeLeaderboard()
 		setLeaderboardVisible(false)
 	end)
 
-	-- Kéo di chuyển có hỗ trợ ghim vị trí
 	local function bindDraggable(guiObject, dragHandle, canDragFn)
 		local dragging = false
 		local dragInput = nil
 		local dragStart = nil
 		local startPos = nil
 		local moved = false
-
 		dragHandle.InputBegan:Connect(function(input)
 			if canDragFn and not canDragFn() then return end
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -598,7 +540,6 @@ local function createSizeLeaderboard()
 				moved = false
 				dragStart = input.Position
 				startPos = guiObject.Position
-
 				input.Changed:Connect(function()
 					if input.UserInputState == Enum.UserInputState.End then
 						dragging = false
@@ -606,14 +547,12 @@ local function createSizeLeaderboard()
 				end)
 			end
 		end)
-
 		dragHandle.InputChanged:Connect(function(input)
 			if canDragFn and not canDragFn() then return end
 			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
 				dragInput = input
 			end
 		end)
-
 		UserInputService.InputChanged:Connect(function(input)
 			if dragging and input == dragInput then
 				if canDragFn and not canDragFn() then
@@ -632,7 +571,6 @@ local function createSizeLeaderboard()
 				end
 			end
 		end)
-
 		return function()
 			local wasMoved = moved
 			moved = false
@@ -671,14 +609,11 @@ local function createSizeLeaderboard()
 		setLeaderboardVisible(not mainFrame.Visible)
 	end)
 
-	-- Tái sử dụng hàng để tránh chớp / sọc khi cập nhật
 	local rowPool = {}
-
 	local function getOrCreateRow(idx)
 		if rowPool[idx] then
 			return rowPool[idx]
 		end
-
 		local row = Instance.new("Frame")
 		row.Name = "Row_" .. tostring(idx)
 		row.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
@@ -729,7 +664,6 @@ local function createSizeLeaderboard()
 
 	local function refreshLeaderboard()
 		if not mainFrame.Visible then return end
-
 		local entries = {}
 		for _, plr in ipairs(Players:GetPlayers()) do
 			table.insert(entries, {
@@ -737,18 +671,15 @@ local function createSizeLeaderboard()
 				SizeVal = getPlayerSizeValue(plr)
 			})
 		end
-
 		table.sort(entries, function(a, b)
 			if a.SizeVal == b.SizeVal then
 				return a.Name < b.Name
 			end
 			return a.SizeVal > b.SizeVal
 		end)
-
 		local totalRows = #entries
 		scrollFrame.CanvasSize = UDim2.new(0, 0, 0, totalRows * ROW_HEIGHT)
 		scrollFrame.ScrollingEnabled = totalRows > MAX_VISIBLE_ROWS
-
 		for idx, item in ipairs(entries) do
 			local rowObj = getOrCreateRow(idx)
 			rowObj.Frame.Visible = true
@@ -756,7 +687,6 @@ local function createSizeLeaderboard()
 			rowObj.NameLabel.Text = string.format("#%d %s", idx, item.Name)
 			rowObj.SizeLabel.Text = formatNumberWithCommas(item.SizeVal)
 		end
-
 		for i = totalRows + 1, #rowPool do
 			if rowPool[i] and rowPool[i].Frame then
 				rowPool[i].Frame.Visible = false
@@ -769,10 +699,8 @@ local function createSizeLeaderboard()
 			sizeLeaderboardRunning = false
 		end
 	end)
-
 	syncPinVisual()
 	refreshLeaderboard()
-
 	task.spawn(function()
 		while sizeLeaderboardRunning and screenGui.Parent do
 			refreshLeaderboard()
@@ -780,33 +708,27 @@ local function createSizeLeaderboard()
 		end
 	end)
 end
+createSizeLeaderboard()
 
-createSizeLeaderboard()-- ===================== 配置管理 =====================
+-- ===================== 配置管理 =====================
 local config = {
-    -- 自动功能
     autofarm = false,
     autoCollectingCubes = false,
     autoClaimRewards = false,
     farmMoving = false,
     showMap = false,
     autoeat = false,
-    
-    -- 人物功能
     keepUnanchor = false,
     antiFallEnabled = false,
     slippageEliminationEnabled = false,
     gravityLockEnabled = false,
-    
-    -- 其他功能
     platformEnabled = false
 }
 
--- 保存配置
 local function saveConfig()
     local HttpService = game:GetService("HttpService")
     local configData = HttpService:JSONEncode(config)
     
-    -- 尝试保存到PlayerGui
     local configFolder = LocalPlayer.PlayerGui:FindFirstChild("ChiChiWorldConfig")
     if not configFolder then
         configFolder = Instance.new("Folder")
@@ -825,11 +747,9 @@ local function saveConfig()
     print("[Cấu hình] Đã lưu cài đặt")
 end
 
--- 加载配置
 local function loadConfig()
     local HttpService = game:GetService("HttpService")
     
-    -- 尝试从PlayerGui加载
     local configFolder = LocalPlayer.PlayerGui:FindFirstChild("ChiChiWorldConfig")
     if configFolder then
         local configFile = configFolder:FindFirstChild(configPath)
@@ -839,7 +759,6 @@ local function loadConfig()
             end)
             
             if success and configData then
-                -- 更新配置
                 for key, value in pairs(configData) do
                     if config[key] ~= nil then
                         config[key] = value
@@ -855,30 +774,25 @@ local function loadConfig()
     return false
 end
 
--- 自动保存配置（当设置改变时）
 local function autoSaveConfig()
     saveConfig()
 end
 
--- 加载配置
 loadConfig()
 
 -- ===================== 本地化UI库实现 =====================
 local UI = {}
 UI.__index = UI
 
--- 创建主窗口
 function UI:NewWindow(title)
     local self = setmetatable({}, UI)
     
-    -- 主容器
     self.MainGui = Instance.new("ScreenGui")
     self.MainGui.Name = "ChiChiWorldUI"
     self.MainGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     self.MainGui.ResetOnSpawn = false
     self.MainGui.Parent = syn and CoreGui or PlayerGui
     
-    -- 主窗口框架
     self.Window = Instance.new("Frame")
     self.Window.Name = "MainWindow"
     self.Window.Size = UDim2.new(0, 130, 0, 88)
@@ -888,19 +802,16 @@ function UI:NewWindow(title)
     self.Window.ClipsDescendants = false
     self.Window.Parent = self.MainGui
     
-    -- 窗口圆角
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 8)
     corner.Parent = self.Window
     
-    -- 标题栏
     self.TitleBar = Instance.new("Frame")
     self.TitleBar.Name = "TitleBar"
     self.TitleBar.Size = UDim2.new(1, 0, 0, 26)
     self.TitleBar.BackgroundColor3 = Color3.fromRGB(36, 36, 42)
     self.TitleBar.Parent = self.Window
     
-    -- 标题文字
     self.TitleText = Instance.new("TextLabel")
     self.TitleText.Name = "TitleText"
     self.TitleText.Size = UDim2.new(1, -40, 1, 0)
@@ -913,7 +824,6 @@ function UI:NewWindow(title)
     self.TitleText.TextXAlignment = Enum.TextXAlignment.Left
     self.TitleText.Parent = self.TitleBar
     
-    -- 收起按钮
     self.CollapseBtn = Instance.new("TextButton")
     self.CollapseBtn.Name = "CollapseBtn"
     self.CollapseBtn.Size = UDim2.new(0, 40, 1, 0)
@@ -925,34 +835,30 @@ function UI:NewWindow(title)
     self.CollapseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     self.CollapseBtn.Parent = self.TitleBar
 
--- [THÊM MỚI] Nút ghim bo góc nổi đè lên góc trên cùng bên trái của Window
     self.IsPinned = false
-
     self.PinBtn = Instance.new("TextButton")
     self.PinBtn.Name = "PinBtn"
     self.PinBtn.Size = UDim2.new(0, 26, 0, 26)
-    self.PinBtn.Position = UDim2.new(0, -6, 0, -6) -- Nhô nhẹ ra góc trên bên trái giống ảnh
+    self.PinBtn.Position = UDim2.new(0, -6, 0, -6)
     self.PinBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 50)
     self.PinBtn.BorderSizePixel = 0
     self.PinBtn.Text = "🔓"
     self.PinBtn.Font = Enum.Font.SourceSansBold
     self.PinBtn.TextSize = 14
     self.PinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    self.PinBtn.ZIndex = 10 -- Đảm bảo luôn nổi lên trên khung menu
+    self.PinBtn.ZIndex = 10
     self.PinBtn.Parent = self.Window
 
     local pinCorner = Instance.new("UICorner")
     pinCorner.CornerRadius = UDim.new(0, 6)
     pinCorner.Parent = self.PinBtn
 
-    -- Đẩy nhẹ chữ tiêu đề sang phải 1 chút để không bị nút che mất chữ đầu
     self.TitleText.Position = UDim2.new(0, 26, 0, 0)
     self.TitleText.Size = UDim2.new(1, -68, 1, 0)
-
     self.PinBtn.MouseButton1Click:Connect(function()
         self:TogglePin()
     end)
-    -- 内容容器
+
     self.ContentContainer = Instance.new("Frame")
     self.ContentContainer.Name = "ContentContainer"
     self.ContentContainer.Size = UDim2.new(1, 0, 1, -26)
@@ -961,31 +867,25 @@ function UI:NewWindow(title)
     self.ContentContainer.ClipsDescendants = false
     self.ContentContainer.Parent = self.Window
     
-    -- 菜单容器
     self.MenuContainer = Instance.new("Frame")
     self.MenuContainer.Size = UDim2.new(1, 0, 1, 0)
     self.MenuContainer.BackgroundTransparency = 1
     self.MenuContainer.ClipsDescendants = false
     self.MenuContainer.Parent = self.ContentContainer
     
-    -- 窗口拖拽功能
     self:MakeDraggable()
     
-    -- 收起/展开功能
     self.IsCollapsed = false
     self.CollapseBtn.MouseButton1Click:Connect(function()
         self:ToggleCollapse()
     end)
     
-    -- 存储所有子菜单
     self.Sections = {}
     self.CurrentY = 0
     
     return self
 end
 
--- 窗口拖拽
--- [THÊM MỚI] Hàm bật/tắt ghim vị trí menu chính
 function UI:TogglePin()
     self.IsPinned = not self.IsPinned
     if self.IsPinned then
@@ -996,13 +896,14 @@ function UI:TogglePin()
         self.PinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     end
 end
+
 function UI:MakeDraggable()
     local dragging = false
     local dragStart = Vector2.new()
     local startPos = UDim2.new()
     
     self.TitleBar.InputBegan:Connect(function(input)
-if self.IsPinned then return end
+        if self.IsPinned then return end
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true
             dragStart = input.Position
@@ -1012,7 +913,7 @@ if self.IsPinned then return end
     end)
     
     UserInputService.InputChanged:Connect(function(input)
-if self.IsPinned then dragging = false return end
+        if self.IsPinned then dragging = false return end
         if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
             local delta = input.Position - dragStart
             self.Window.Position = UDim2.new(
@@ -1032,13 +933,10 @@ if self.IsPinned then dragging = false return end
     end)
 end
 
--- 收起/展开窗口
 function UI:ToggleCollapse()
     self.IsCollapsed = not self.IsCollapsed
     
     if self.IsCollapsed then
-        -- 收起
-        -- 同步收起所有展开的子菜单
         for _, section in ipairs(self.Sections) do
             if section.IsExpanded then
                 section.IsExpanded = false
@@ -1046,7 +944,6 @@ function UI:ToggleCollapse()
                 TweenService:Create(section.Content, TweenInfo.new(0.2), {
                     Size = UDim2.new(1, 0, 0, 0)
                 }):Play()
-                -- 更新主容器高度
                 self.CurrentY = self.CurrentY - section.ContentY
             end
         end
@@ -1057,31 +954,23 @@ function UI:ToggleCollapse()
         self.CollapseBtn.Text = "+"
         self.ContentContainer.Visible = false
     else
-        -- 展开
-        -- 重新计算CurrentY和所有子菜单的位置
         self.CurrentY = 0
         local currentOffset = 0
         for _, section in ipairs(self.Sections) do
-            -- 设置子菜单的位置
             section.Frame.Position = UDim2.new(0, 0, 0, currentOffset)
             section.Content.Position = UDim2.new(0, 0, 0, currentOffset + 36)
             
-            -- 更新当前偏移量和CurrentY
             currentOffset = currentOffset + 36
             self.CurrentY = self.CurrentY + 36
         end
         
-        -- 计算正确的窗口高度，与子菜单展开/收起时的逻辑一致
-        local newHeight = math.max(88, 26 + self.CurrentY + 6) -- 26 是标题栏高度，6 是底部边距
+        local newHeight = math.max(88, 26 + self.CurrentY + 6)
         TweenService:Create(self.Window, TweenInfo.new(0.2), {
             Size = UDim2.new(0, 130, 0, newHeight)
         }):Play()
         self.CollapseBtn.Text = "-"
-        -- 确保MenuContainer大小正确
         self.MenuContainer.Size = UDim2.new(1, 0, 1, 0)
-        -- 恢复ContentContainer的相对大小
         self.ContentContainer.Size = UDim2.new(1, 0, 1, -26)
-        -- 确保所有子菜单都可见
         for _, section in ipairs(self.Sections) do
             section.Frame.Visible = true
             section.Content.Visible = true
@@ -1091,7 +980,6 @@ function UI:ToggleCollapse()
     end
 end
 
--- 创建子菜单
 function UI:NewSection(title)
     local section = {}
     section.Title = title
@@ -1101,12 +989,10 @@ function UI:NewSection(title)
     section.Frame.BackgroundColor3 = Color3.fromRGB(36, 36, 42)
     section.Frame.Parent = self.MenuContainer
     
-    -- 子菜单圆角
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 6)
     corner.Parent = section.Frame
     
-    -- 子菜单标题
     section.TitleText = Instance.new("TextLabel")
     section.TitleText.Size = UDim2.new(1, -40, 1, 0)
     section.TitleText.Position = UDim2.new(0, 10, 0, 0)
@@ -1118,7 +1004,6 @@ function UI:NewSection(title)
     section.TitleText.TextXAlignment = Enum.TextXAlignment.Left
     section.TitleText.Parent = section.Frame
     
-    -- 展开/收起按钮
     section.ToggleBtn = Instance.new("TextButton")
     section.ToggleBtn.Size = UDim2.new(0, 40, 1, 0)
     section.ToggleBtn.Position = UDim2.new(1, -40, 0, 0)
@@ -1129,7 +1014,6 @@ function UI:NewSection(title)
     section.ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     section.ToggleBtn.Parent = section.Frame
     
-    -- 功能按钮容器
     section.Content = Instance.new("Frame")
     section.Content.Size = UDim2.new(1, 0, 0, 0)
     section.Content.Position = UDim2.new(0, 0, 0, self.CurrentY + 36)
@@ -1137,88 +1021,69 @@ function UI:NewSection(title)
     section.Content.ClipsDescendants = true
     section.Content.Parent = self.MenuContainer
     
-    -- 状态
     section.IsExpanded = false
     section.Buttons = {}
     section.ContentY = 0
     
-    -- 更新菜单容器高度
     self.CurrentY = self.CurrentY + 36
     self.MenuContainer.Size = UDim2.new(1, 0, 0, self.CurrentY)
     
-    -- 确保子菜单可见
     section.Frame.Visible = true
     section.Content.Visible = true
     
-    -- 更新主窗口高度以跟随子菜单大小
-    local newHeight = math.max(150, 40 + self.CurrentY + 20) -- 40 是标题栏高度，20 是底部边距
+    local newHeight = math.max(150, 40 + self.CurrentY + 20)
     TweenService:Create(self.Window, TweenInfo.new(0.2), {
         Size = UDim2.new(0, 130, 0, newHeight)
     }):Play()
     
-    -- 更新内容容器大小
     self.ContentContainer.Size = UDim2.new(1, 0, 1, -40)
     
-    -- 子菜单展开/收起
     section.ToggleBtn.MouseButton1Click:Connect(function()
         section.IsExpanded = not section.IsExpanded
         
         if section.IsExpanded then
-            -- 展开
             section.ToggleBtn.Text = "-"
             TweenService:Create(section.Content, TweenInfo.new(0.2), {
                 Size = UDim2.new(1, 0, 0, section.ContentY)
             }):Play()
             
-            -- 更新主容器高度
             self.CurrentY = self.CurrentY + section.ContentY
         else
-            -- 收起
             section.ToggleBtn.Text = "+"
             TweenService:Create(section.Content, TweenInfo.new(0.2), {
                 Size = UDim2.new(1, 0, 0, 0)
             }):Play()
             
-            -- 更新主容器高度
             self.CurrentY = self.CurrentY - section.ContentY
         end
         
-        -- 重新计算所有子菜单的位置
         local currentOffset = 0
-        for i, sec in ipairs(self.Sections) do
-            -- 设置子菜单的位置
+        for _, sec in ipairs(self.Sections) do
             sec.Frame.Position = UDim2.new(0, 0, 0, currentOffset)
             sec.Content.Position = UDim2.new(0, 0, 0, currentOffset + 36)
             
-            -- 更新当前偏移量
             currentOffset = currentOffset + 36
             if sec.IsExpanded then
                 currentOffset = currentOffset + sec.ContentY
             end
         end
         
-        -- 保持MenuContainer大小不变，确保所有子菜单都能显示
         self.MenuContainer.Size = UDim2.new(1, 0, 1, 0)
         
-        -- 更新主窗口高度以跟随子菜单大小
-        local newHeight = math.max(88, 26 + self.CurrentY + 6) -- 26 是标题栏高度，6 是底部边距
+        local newHeight = math.max(88, 26 + self.CurrentY + 6)
         TweenService:Create(self.Window, TweenInfo.new(0.2), {
             Size = UDim2.new(0, 130, 0, newHeight)
         }):Play()
         
-        -- 确保内容容器大小正确
         self.ContentContainer.Size = UDim2.new(1, 0, 1, -26)
         
-        -- 确保所有子菜单都可见
         for _, sec in ipairs(self.Sections) do
             sec.Frame.Visible = true
             sec.Content.Visible = true
         end
     end)
     
-    -- 创建开关按钮
     function section:CreateToggle(text, callback)
-        -- 计算按钮位置
         local isEven = #section.Buttons % 2 == 0
         local btnSize = UDim2.new(0.50, 0, 0, 26)
         local btnPosition
@@ -1237,12 +1102,10 @@ function UI:NewSection(title)
         btn.BackgroundTransparency = 0
         btn.Parent = section.Content
         
-        -- 按钮圆角
         local corner = Instance.new("UICorner")
         corner.CornerRadius = UDim.new(0, 4)
         corner.Parent = btn
         
-        -- 按钮文字
         local btnText = Instance.new("TextLabel")
         btnText.Size = UDim2.new(1, 0, 1, 0)
         btnText.Position = UDim2.new(0, 0, 0, 0)
@@ -1254,17 +1117,14 @@ function UI:NewSection(title)
         btnText.TextXAlignment = Enum.TextXAlignment.Center
         btnText.Parent = btn
         
-        -- 开关状态
         local toggleState = false
         
-        -- 按钮点击事件
         btn.MouseButton1Click:Connect(function()
             toggleState = not toggleState
             btn.BackgroundColor3 = toggleState and Color3.fromRGB(60, 180, 60) or Color3.fromRGB(44, 44, 50)
             callback(toggleState)
         end)
         
-        -- 按钮悬停效果
         btn.MouseEnter:Connect(function()
             TweenService:Create(btn, TweenInfo.new(0.1), {
                 BackgroundColor3 = toggleState and Color3.fromRGB(70, 190, 70) or Color3.fromRGB(54, 54, 60)
@@ -1277,7 +1137,6 @@ function UI:NewSection(title)
             }):Play()
         end)
         
-        -- 更新容器高度
         if not isEven then
             section.ContentY = section.ContentY + 26
         end
@@ -1286,9 +1145,7 @@ function UI:NewSection(title)
         return btn
     end
     
-    -- 创建普通按钮
     function section:CreateButton(text, callback)
-        -- 计算按钮位置
         local isEven = #section.Buttons % 2 == 0
         local btnSize = UDim2.new(0.50, 0, 0, 26)
         local btnPosition
@@ -1308,12 +1165,10 @@ function UI:NewSection(title)
         btn.Text = ""
         btn.Parent = section.Content
         
-        -- 按钮圆角
         local corner = Instance.new("UICorner")
         corner.CornerRadius = UDim.new(0, 4)
         corner.Parent = btn
         
-        -- 按钮文字
         local btnText = Instance.new("TextLabel")
         btnText.Size = UDim2.new(1, 0, 1, 0)
         btnText.Position = UDim2.new(0, 0, 0, 0)
@@ -1325,12 +1180,10 @@ function UI:NewSection(title)
         btnText.TextXAlignment = Enum.TextXAlignment.Center
         btnText.Parent = btn
         
-        -- 按钮点击事件
         btn.MouseButton1Click:Connect(function()
             callback()
         end)
         
-        -- 按钮悬停效果
         btn.MouseEnter:Connect(function()
             TweenService:Create(btn, TweenInfo.new(0.1), {
                 BackgroundColor3 = Color3.fromRGB(54, 54, 60)
@@ -1343,7 +1196,6 @@ function UI:NewSection(title)
             }):Play()
         end)
         
-        -- 更新容器高度
         if not isEven then
             section.ContentY = section.ContentY + 26
         end
@@ -1356,7 +1208,6 @@ function UI:NewSection(title)
     return section
 end
 
--- 消息提示函数
 function UI:Message(Title, Text, Time)
     local notification = Instance.new("ScreenGui")
     notification.Name = "Notification_" .. math.random(1000, 9999)
@@ -1392,12 +1243,10 @@ function UI:Message(Title, Text, Time)
     text.TextWrapped = true
     text.Parent = frame
     
-    -- 淡入动画
     TweenService:Create(frame, TweenInfo.new(0.2), {
         Transparency = 0
     }):Play()
     
-    -- 自动关闭
     task.delay(Time or 3, function()
         TweenService:Create(frame, TweenInfo.new(0.3), {
             Transparency = 1
@@ -1406,8 +1255,6 @@ function UI:Message(Title, Text, Time)
         notification:Destroy()
     end)
 end
-
-
 
 -- ===================== 核心功能变量 =====================
 local autofarm = config.autofarm
@@ -1422,52 +1269,31 @@ local SpeedUI = nil
 local farmMoving = config.farmMoving
 local showMap = config.showMap
 local autoeat = config.autoeat
-
--- 打滑消除相关变量
 local slippageEliminationEnabled = config.slippageEliminationEnabled
 local slippageConnection = nil
 local currentVelocity = Vector3.new(0, 0, 0)
 local ACCELERATION = 0.2
 local DECELERATION = 0.15
-
--- 重力锁定相关变量
 local gravityLockEnabled = config.gravityLockEnabled
 local gravityLockConnection = nil
-
--- 传送砸人相关变量
 local teleportThrowUI = nil
-
--- 传送抓人相关变量
 local teleportGrabUI = nil
-
--- 持续抓取相关变量
 local continuousGrabEnabled = false
 local continuousGrabUI = nil
 local continuousGrabConnection = nil
-
--- 透视相关变量
-local espEnabled = false
-local espConnections = {}
-local playerInfos = {}
-local espUI = nil
-
 local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
 character:WaitForChild("HumanoidRootPart")
 
--- 监听角色重生事件
 LocalPlayer.CharacterAdded:Connect(function(newCharacter)
     character = newCharacter
     character:WaitForChild("HumanoidRootPart")
 end)
-
-
 
 -- ===================== 工具函数 =====================
 local function Message(Title, Text, Time)
     if mainUI then
         mainUI:Message(Title, Text, Time)
     else
-        -- 当mainUI未初始化时使用Roblox默认通知系统
         game:GetService("StarterGui"):SetCore("SendNotification", {
             Title = Title,
             Text = Text,
@@ -1484,46 +1310,34 @@ local function getRespawnPosition()
         return Vector3.new(0, 40, 0), 0
     end
 end
+
 -- ===================== 自定义动作功能 =====================
 local function loadCustomEmotes()
-    -- 显示加载通知
     game:GetService("StarterGui"):SetCore("SendNotification", {
         Title = "Wait!",
         Text = "Please Wait, it just loading the button",
         Duration = 15
     })
-
-    -- 清理旧的Emotes GUI
     if game:GetService("CoreGui"):FindFirstChild("Emotes") then
         game:GetService("CoreGui"):FindFirstChild("Emotes"):Destroy()
     end
-
     wait(1)
-
-    -- 服务初始化
     local ContextActionService = game:GetService("ContextActionService")
     local HttpService = game:GetService("HttpService")
     local GuiService = game:GetService("GuiService")
-    local CoreGui = game:GetService("CoreGui")
     local MarketplaceService = game:GetService("MarketplaceService")
-    local Players = game:GetService("Players")
     local StarterGui = game:GetService("StarterGui")
-    local UserInputService = game:GetService("UserInputService")
-
-    -- 变量初始化
     local LoadedEmotes, Emotes = {}, {}
     local FavoriteOff = "rbxassetid://10651060677"
     local FavoriteOn = "rbxassetid://10651061109"
     local FavoritedEmotes = {}
-
-    -- 创建主GUI
+    
     local ScreenGui = Instance.new("ScreenGui")
     ScreenGui.Name = "Emotes"
     ScreenGui.DisplayOrder = 2
     ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     ScreenGui.Enabled = true
-
-    -- 创建背景框架
+    
     local BackFrame = Instance.new("Frame")
     BackFrame.Size = UDim2.new(0.9, 0, 0.5, 0)
     BackFrame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1532,8 +1346,7 @@ local function loadCustomEmotes()
     BackFrame.BackgroundTransparency = 1
     BackFrame.BorderSizePixel = 0
     BackFrame.Parent = ScreenGui
-
-    -- 创建打开/关闭按钮
+    
     local Open = Instance.new("TextButton")
     Open.Name = "Open"
     Open.Parent = ScreenGui
@@ -1547,14 +1360,12 @@ local function loadCustomEmotes()
     Open.TextSize = 20
     Open.Visible = true
     Open.BackgroundTransparency = 0.5
-
-    -- 添加圆角
+    
     local UICorner = Instance.new("UICorner")
     UICorner.Name = "UICorner"
     UICorner.Parent = Open
     UICorner.CornerRadius = UDim.new(1, 0)
-
-    -- 打开/关闭按钮功能
+    
     Open.MouseButton1Up:Connect(function()
         if Open.Text == "Open" then
             Open.Text = "Close"
@@ -1564,8 +1375,7 @@ local function loadCustomEmotes()
             BackFrame.Visible = false
         end
     end)
-
-    -- 创建动作名称显示
+    
     local EmoteName = Instance.new("TextLabel")
     EmoteName.Name = "EmoteName"
     EmoteName.TextScaled = true
@@ -1577,12 +1387,10 @@ local function loadCustomEmotes()
     EmoteName.TextColor3 = Color3.new(1, 1, 1)
     EmoteName.BorderSizePixel = 0
     EmoteName.Parent = BackFrame
-
-    -- 添加圆角
+    
     local Corner = Instance.new("UICorner")
     Corner.Parent = EmoteName
-
-    -- 创建加载提示
+    
     local Loading = Instance.new("TextLabel", BackFrame)
     Loading.AnchorPoint = Vector2.new(0.5, 0.5)
     Loading.Text = "Loading.."
@@ -1593,8 +1401,7 @@ local function loadCustomEmotes()
     Loading.Size = UDim2.fromScale(0.2, 0.1)
     Loading.Position = UDim2.fromScale(0.5, 0.2)
     Corner:Clone().Parent = Loading
-
-    -- 创建滚动框架
+    
     local Frame = Instance.new("ScrollingFrame")
     Frame.Size = UDim2.new(1, 0, 1, 0)
     Frame.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -1606,20 +1413,17 @@ local function loadCustomEmotes()
     Frame.ScrollBarThickness = 5
     Frame.BorderSizePixel = 0
     Frame.Parent = BackFrame
-
-    -- 鼠标离开时重置动作名称
+    
     Frame.MouseLeave:Connect(function()
         EmoteName.Text = "Select an Emote"
     end)
-
-    -- 创建网格布局
+    
     local Grid = Instance.new("UIGridLayout")
     Grid.CellSize = UDim2.new(0.105, 0, 0, 0)
     Grid.CellPadding = UDim2.new(0.006, 0, 0.006, 0)
     Grid.SortOrder = Enum.SortOrder.LayoutOrder
     Grid.Parent = Frame
-
-    -- 创建收藏框架
+    
     local FavoritesFrame = Instance.new("Frame")
     FavoritesFrame.Visible = false
     FavoritesFrame.BorderSizePixel = 0
@@ -1629,22 +1433,19 @@ local function loadCustomEmotes()
     FavoritesFrame.BackgroundTransparency = 1
     Corner:Clone().Parent = FavoritesFrame
     FavoritesFrame.Parent = BackFrame
-
-    -- 创建收藏列表
+    
     local FavoritesList = Instance.new("UIListLayout")
     FavoritesList.Padding = UDim.new(0.02, 0)
     FavoritesList.HorizontalAlignment = Enum.HorizontalAlignment.Center
     FavoritesList.VerticalAlignment = Enum.VerticalAlignment.Top
     FavoritesList.SortOrder = Enum.SortOrder.LayoutOrder
     FavoritesList.Parent = FavoritesFrame
-
-    -- 显示/隐藏收藏的动作
+    
     local function ToggleFavorites()
         local showFavorites = not FavoritesFrame.Visible
         FavoritesFrame.Visible = showFavorites
         Open.Text = "Open"
         
-        -- 过滤动作按钮
         for _, button in pairs(Frame:GetChildren()) do
             if button:IsA("ImageButton") and button.Name ~= "Random" then
                 local emoteId = tonumber(button.Name)
@@ -1653,8 +1454,7 @@ local function loadCustomEmotes()
             end
         end
     end
-
-    -- 创建收藏按钮
+    
     local FavoritesButton = Instance.new("TextButton")
     FavoritesButton.BorderSizePixel = 0
     FavoritesButton.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1667,11 +1467,8 @@ local function loadCustomEmotes()
     FavoritesButton.Text = "Yêu thích"
     FavoritesButton.Parent = BackFrame
     Corner:Clone().Parent = FavoritesButton
-
-    -- 收藏按钮功能
     FavoritesButton.MouseButton1Click:Connect(ToggleFavorites)
-
-    -- 创建关闭按钮
+    
     local CloseButton = Instance.new("TextButton")
     CloseButton.BorderSizePixel = 0
     CloseButton.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1684,13 +1481,10 @@ local function loadCustomEmotes()
     CloseButton.Text = "Đóng"
     CloseButton.Parent = BackFrame
     Corner:Clone().Parent = CloseButton
-
-    -- 关闭按钮功能
     CloseButton.MouseButton1Click:Connect(function()
         ScreenGui:Destroy()
     end)
-
-    -- 创建搜索栏
+    
     local SearchBar = Instance.new("TextBox")
     SearchBar.BorderSizePixel = 0
     SearchBar.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1703,19 +1497,16 @@ local function loadCustomEmotes()
     SearchBar.BackgroundTransparency = 0.3
     SearchBar.Parent = BackFrame
     Corner:Clone().Parent = SearchBar
-
-    -- 搜索功能
+    
     SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
         local text = SearchBar.Text:lower()
         local buttons = Frame:GetChildren()
         
-        -- 限制搜索文本长度
         if text ~= text:sub(1, 50) then
             SearchBar.Text = SearchBar.Text:sub(1, 50)
             text = SearchBar.Text:lower()
         end
         
-        -- 过滤动作按钮
         for _, button in pairs(buttons) do
             if button:IsA("GuiButton") then
                 local name = button:GetAttribute("name")
@@ -1729,16 +1520,14 @@ local function loadCustomEmotes()
             end
         end
     end)
-
-    -- 打开动作菜单的函数
-    local function openEmotesMenu(name, state, input)
+    
+    local function openEmotesMenu(_, state)
         if state == Enum.UserInputState.Begin then
             BackFrame.Visible = not BackFrame.Visible
             Open.Text = "Mở"
         end
     end
-
-    -- 绑定逗号键打开菜单
+    
     ContextActionService:BindCoreActionAtPriority(
         "Emote Menu",
         openEmotesMenu,
@@ -1746,8 +1535,7 @@ local function loadCustomEmotes()
         2001,
         Enum.KeyCode.Comma
     )
-
-    -- 处理输入
+    
     local inputConnect
     ScreenGui:GetPropertyChangedSignal("Enabled"):Connect(function()
         if BackFrame.Visible == false then
@@ -1767,27 +1555,23 @@ local function loadCustomEmotes()
             end
         end
     end)
-
-    -- 处理系统表情菜单打开
+    
     GuiService.EmotesMenuOpenChanged:Connect(function(isOpen)
         if isOpen then
             BackFrame.Visible = false
             Open.Text = "Open"
         end
     end)
-
-    -- 处理系统菜单打开
+    
     GuiService.MenuOpened:Connect(function()
         BackFrame.Visible = false
         Open.Text = "Open"
     end)
-
-    -- 等待游戏加载完成
+    
     if not game:IsLoaded() then
         game.Loaded:Wait()
     end
-
-    -- 处理不同的执行环境
+    
     local SynV3 = syn and DrawingImmediate
     if (not is_sirhurt_closure) and (not SynV3) and (syn and syn.protect_gui) then
         syn.protect_gui(ScreenGui)
@@ -1798,8 +1582,7 @@ local function loadCustomEmotes()
     else
         ScreenGui.Parent = CoreGui
     end
-
-    -- 发送通知函数
+    
     local function SendNotification(title, text)
         if syn and syn.toast_notification then
             syn.toast_notification({
@@ -1814,10 +1597,7 @@ local function loadCustomEmotes()
             })
         end
     end
-
-    local LocalPlayer = Players.LocalPlayer
-
-    -- 播放动作函数
+    
     local function PlayEmote(name, id)
         BackFrame.Visible = false
         Open.Text = "Open"
@@ -1853,8 +1633,7 @@ local function loadCustomEmotes()
             SendNotification("r6? lol", "you gotta be r15 dude")
         end
     end
-
-    -- 等待子对象加载
+    
     local function WaitForChildOfClass(parent, class)
         local child = parent:FindFirstChildOfClass(class)
         while not child or child.ClassName ~= class do
@@ -1862,7 +1641,6 @@ local function loadCustomEmotes()
         end
         return child
     end
-
     -- 添加动作函数
     local function addEmote(name, id, price, date)
         local months = {
@@ -3629,7 +3407,7 @@ addEmote("V", 125834937067780, 39, "Aug 08, 2025")
 addEmote("unnamed", 105430065366949, 39, "Aug 08, 2025")
 addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
 
-    -- 等待动作加载完成
+    
     local function EmotesLoaded()
         for _, loaded in pairs(LoadedEmotes) do
             if not loaded then
@@ -3638,20 +3416,15 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
         end
         return true
     end
-
     while not EmotesLoaded() do
         task.wait()
     end
-
-    -- 移除加载提示
     Loading:Destroy()
-
-    -- 按名称排序动作
+    
     table.sort(Emotes, function(a, b)
         return a.name:lower() < b.name:lower()
     end)
-
-    -- 加载收藏的动作
+    
     if isfile("FavoritedEmotes.txt") then
         local success, data = pcall(function()
             return HttpService:JSONDecode(readfile("FavoritedEmotes.txt"))
@@ -3665,14 +3438,12 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
     else
         writefile("FavoritedEmotes.txt", HttpService:JSONEncode(FavoritedEmotes))
     end
-
-    -- 更新收藏的动作
+    
     local UpdatedFavorites = {}
     for _, id in pairs(FavoritedEmotes) do
         if typeof(id) == "number" then
             table.insert(UpdatedFavorites, id)
         elseif typeof(id) == "string" then
-            -- 兼容旧格式
             for _, emote in pairs(Emotes) do
                 if emote.name == id then
                     table.insert(UpdatedFavorites, emote.id)
@@ -3681,15 +3452,12 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
             end
         end
     end
-
     if #UpdatedFavorites > 0 then
         FavoritedEmotes = UpdatedFavorites
         writefile("FavoritedEmotes.txt", HttpService:JSONEncode(FavoritedEmotes))
     end
-
-    -- 角色加载时创建动作按钮
+    
     local function CharacterAdded(Character)
-        -- 清理旧按钮
         for _, v in pairs(Frame:GetChildren()) do
             if not v:IsA("UIGridLayout") then
                 v:Destroy()
@@ -3699,7 +3467,6 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
         local Humanoid = WaitForChildOfClass(Character, "Humanoid")
         local Description = Humanoid:WaitForChild("HumanoidDescription", 5) or Instance.new("HumanoidDescription", Humanoid)
         
-        -- 创建随机动作按钮
         local randomButton = Instance.new("TextButton")
         local ratio = Instance.new("UIAspectRatioConstraint")
         ratio.AspectType = Enum.AspectType.ScaleWithParentSize
@@ -3728,7 +3495,6 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
         
         randomButton.Parent = Frame
         
-        -- 创建动作按钮
         for i, Emote in pairs(Emotes) do
             pcall(function()
                 Description:AddEmote(Emote.name, Emote.id)
@@ -3747,7 +3513,6 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
             EmoteButton.BorderSizePixel = 0
             ratio:Clone().Parent = EmoteButton
             
-            -- 创建动作编号
             local EmoteNumber = Instance.new("TextLabel")
             EmoteNumber.Name = "number"
             EmoteNumber.TextScaled = true
@@ -3768,17 +3533,14 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
             
             EmoteButton.Parent = Frame
             
-            -- 播放动作
             EmoteButton.MouseButton1Click:Connect(function()
                 PlayEmote(Emote.name, Emote.id)
             end)
             
-            -- 显示动作名称
             EmoteButton.MouseEnter:Connect(function()
                 EmoteName.Text = Emote.name
             end)
             
-            -- 创建收藏按钮
             local Favorite = Instance.new("ImageButton")
             Favorite.Name = "favorite"
             Favorite.Image = IsFavorited and FavoriteOn or FavoriteOff
@@ -3789,7 +3551,6 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
             Favorite.BackgroundTransparency = 1
             Favorite.Parent = EmoteButton
             
-            -- 收藏功能
             Favorite.MouseButton1Click:Connect(function()
                 local index = table.find(FavoritedEmotes, Emote.id)
                 if index then
@@ -3802,20 +3563,17 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
                     EmoteButton.LayoutOrder = i
                 end
                 
-                -- 保存收藏
                 pcall(function()
                     writefile("FavoritedEmotes.txt", HttpService:JSONEncode(FavoritedEmotes))
                 end)
                 
-                -- 如果当前显示的是收藏列表，更新显示
                 if FavoritesFrame.Visible then
                     EmoteButton.Visible = table.find(FavoritedEmotes, Emote.id) ~= nil
                 end
             end)
         end
         
-        -- 添加填充按钮
-        for i = 1, 9 do
+        for _ = 1, 9 do
             local filler = Instance.new("Frame")
             filler.LayoutOrder = 2147483647
             filler.Name = "filler"
@@ -3830,36 +3588,26 @@ addEmote("unnamed", 126437985189926, 39, "Aug 08, 2025")
             end)
         end
     end
-
-    -- 处理角色加载
+    
     if LocalPlayer.Character then
         CharacterAdded(LocalPlayer.Character)
     end
-
     LocalPlayer.CharacterAdded:Connect(CharacterAdded)
-
     wait(1)
-
-    -- 启用Emotes GUI
     if game.CoreGui:FindFirstChild("Emotes") then
         game.CoreGui.Emotes.Enabled = true
     end
-
-    -- 显示完成通知
     game:GetService("StarterGui"):SetCore("SendNotification", {
         Title = "Done!",
         Text = "Emotes gui is here!",
         Duration = 10
     })
-
-    -- 清理ContextActionGui
     pcall(function()
         game.Players.LocalPlayer.PlayerGui.ContextActionGui:Destroy()
     end)
 end
 
 -- ===================== 功能实现 =====================
--- 防踢
 do
     LocalPlayer.Idled:Connect(function()
         VirtualUser:CaptureController()
@@ -3868,27 +3616,21 @@ do
     end)
 end
 
-
-
--- 掉落拉回
-local function startAntiFall(character)
+local function startAntiFall(char)
     if antiFallConnection and antiFallConnection.Connected then
         antiFallConnection:Disconnect()
     end
-
     antiFallConnection = RunService.Heartbeat:Connect(function()
         if not antiFallEnabled then return end
-        if not character or not character.Parent then return end
-
-        local root = character:FindFirstChild("HumanoidRootPart")
-        local humanoid = character:FindFirstChildOfClass("Humanoid")
+        if not char or not char.Parent then return end
+        local root = char:FindFirstChild("HumanoidRootPart")
+        local humanoid = char:FindFirstChildOfClass("Humanoid")
         if not root or not humanoid or humanoid.Health <= 0 then return end
-
         local respawnPos, baseY = getRespawnPosition()
         if root.Position.Y < baseY then
             root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
             root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-            character:PivotTo(CFrame.new(respawnPos))
+            char:PivotTo(CFrame.new(respawnPos))
         end
     end)
 end
@@ -3900,13 +3642,11 @@ local function stopAntiFall()
     end
 end
 
--- 速度修改
 local function CreateSpeedUI()
     if SpeedUI then
         SpeedUI:Destroy()
         SpeedUI = nil
     end
-
     local darkBgColor = Color3.fromRGB(32, 30, 30)
     local headerBgColor = Color3.fromRGB(40, 38, 38)
     local btnBgColor = Color3.fromRGB(48, 46, 46)
@@ -3915,7 +3655,6 @@ local function CreateSpeedUI()
     local borderColor = Color3.fromRGB(95, 90, 90)
     local textLightColor = Color3.fromRGB(232, 232, 238)
     local subTextColor = Color3.fromRGB(195, 195, 202)
-
     local fullSize = UDim2.new(0, 218, 0, 140)
     local collapsedSize = UDim2.new(0, 218, 0, 40)
     local isCollapsed = false
@@ -4000,7 +3739,6 @@ local function CreateSpeedUI()
         XenoUI.Enabled = not XenoUI.Enabled
     end)
 
-    -- Khung cuộn: cao 86px để hiển thị các hàng tốc độ và kéo bằng thanh cuộn
     local ScrollFrame = Instance.new("ScrollingFrame")
     ScrollFrame.Size = UDim2.new(1, 0, 0, 86)
     ScrollFrame.Position = UDim2.new(0, 0, 0, 0)
@@ -4016,7 +3754,6 @@ local function CreateSpeedUI()
 
     local function ApplySpeed()
         if not LocalPlayer.Character then return end
-
         local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if humanoid then
             pcall(function()
@@ -4053,7 +3790,6 @@ local function CreateSpeedUI()
             CurrentSpeed = value
             ApplySpeed()
             Message("Speed", "Đã áp dụng tốc độ: " .. CurrentSpeed, 2)
-
             for _, b in ipairs(speedButtons) do
                 b.BackgroundColor3 = btnBgColor
                 b.BackgroundTransparency = 0.25
@@ -4087,7 +3823,6 @@ local function CreateSpeedUI()
 
     local totalRows = math.ceil(#speedValues / 4)
     ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, totalRows * 30)
-
     for i, value in ipairs(speedValues) do
         local row = math.ceil(i / 4)
         local col = (i - 1) % 4 + 1
@@ -4134,37 +3869,19 @@ local function ToggleSpeedUI()
         CreateSpeedUI()
     end
     SpeedUI.Enabled = not SpeedUI.Enabled
-    local status = SpeedUI.Enabled and "Mở" or "Đóng"
 end
--- 取消锚固
-local function cancelAnchored()
-    local character = LocalPlayer.Character
-    if character then
-        for _, part in ipairs(character:GetChildren()) do
-            if part:IsA("BasePart") then
-                part.Anchored = false
-            end
-        end
-        Message("Bỏ neo", "Đã bỏ neo toàn bộ bộ phận", 2)
-    else
-        Message("Bỏ neo", "Không tìm thấy nhân vật", 3)
-    end
-end
+
 -- 查看玩家数据（GUI 面板）
 local playerDataUI = nil
-local savedDataHistory = {} -- Lưu các bảng dữ liệu cũ (tối đa 100 bản: 1 -> 100)
+local savedDataHistory = {}
 local MAX_SAVED_HISTORY = 100
-
 local function buildPlayerDataUI()
-    -- 本地化表
     local localization = {
         MaxSize = "Size",
         Speed = "Speed",
         Multiplier = "Multi",
         EatSpeed = "Speed Eat",
     }
-
-    -- 成长函数
     local function sizeGrowth(level)
         return math.floor(((level + 0.5) ^ 2 - 0.25) / 2 * 100)
     end
@@ -4177,36 +3894,12 @@ local function buildPlayerDataUI()
     local function eatSpeedGrowth(level)
         return math.floor((1 + (level - 1) * 0.2) * 10) / 10
     end
-
-    -- 价格函数
-    local function sizePrice(level)
-        return math.floor(level ^ 3 / 2) * 20
-    end
-    local function speedPrice(level)
-        return math.floor((level * 3) ^ 3 / 200) * 1000
-    end
-    local function multiplierPrice(level)
-        return math.floor((level * 10) ^ 3 / 200) * 1000
-    end
-    local function eatSpeedPrice(level)
-        return math.floor((level * 10) ^ 3 / 200) * 2000
-    end
-
     local growthFunctions = {
         MaxSize = sizeGrowth,
         Speed = speedGrowth,
         Multiplier = multiplierGrowth,
         EatSpeed = eatSpeedGrowth,
     }
-
-    local priceFunctions = {
-        MaxSize = sizePrice,
-        Speed = speedPrice,
-        Multiplier = multiplierPrice,
-        EatSpeed = eatSpeedPrice,
-    }
-
-    -- 数字加千分位
     local function formatNumber(n)
         local s = tostring(math.floor(tonumber(n) or 0))
         local k
@@ -4215,15 +3908,12 @@ local function buildPlayerDataUI()
         until k == 0
         return s
     end
-
-    -- Thu thập dữ liệu hiện tại của người chơi & lưu vào lịch sử (1 -> 100)
     local function captureCurrentSnapshot()
         local snapshotPlayers = {}
         for _, player in ipairs(Players:GetPlayers()) do
             local isMe = (player == LocalPlayer)
             local entries = {}
             local upgrades = player:FindFirstChild("Upgrades")
-
             if upgrades then
                 for _, upg in ipairs(upgrades:GetChildren()) do
                     local cn = localization[upg.Name]
@@ -4237,20 +3927,17 @@ local function buildPlayerDataUI()
                     end
                 end
             end
-
             table.insert(snapshotPlayers, {
                 name = player.Name .. (isMe and " (Bạn)" or ""),
                 entries = entries,
             })
         end
-
         return {
             savedAt = os.date("%H:%M:%S %d/%m/%Y"),
             savedTimestamp = os.clock(),
             players = snapshotPlayers,
         }
     end
-
     local hasLoadedOnce = false
     local function savePreviousDataSnapshot()
         if not hasLoadedOnce then
@@ -4262,14 +3949,12 @@ local function buildPlayerDataUI()
         end
         table.insert(savedDataHistory, snap)
     end
-
     local gui = Instance.new("ScreenGui")
     gui.Name = "PlayerDataUI"
     gui.ResetOnSpawn = false
     gui.DisplayOrder = 997
     gui.IgnoreGuiInset = true
     gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-
     local main = Instance.new("Frame")
     main.Size = UDim2.fromOffset(280, 260)
     main.Position = UDim2.new(0.5, 0, 0.5, 0)
@@ -4278,28 +3963,22 @@ local function buildPlayerDataUI()
     main.BackgroundTransparency = 0.05
     main.BorderSizePixel = 0
     main.Parent = gui
-
     local mainCorner = Instance.new("UICorner")
     mainCorner.CornerRadius = UDim.new(0, 8)
     mainCorner.Parent = main
-
     local mainStroke = Instance.new("UIStroke")
     mainStroke.Color = Color3.fromRGB(70, 70, 80)
     mainStroke.Thickness = 1
     mainStroke.Parent = main
-
-    -- 标题栏
     local titleBar = Instance.new("Frame")
     titleBar.Name = "TitleBar"
     titleBar.Size = UDim2.new(1, 0, 0, 30)
     titleBar.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
     titleBar.BorderSizePixel = 0
     titleBar.Parent = main
-
     local titleCorner = Instance.new("UICorner")
     titleCorner.CornerRadius = UDim.new(0, 8)
     titleCorner.Parent = titleBar
-
     local title = Instance.new("TextLabel")
     title.Size = UDim2.new(1, -134, 1, 0)
     title.Position = UDim2.fromOffset(10, 0)
@@ -4311,8 +3990,6 @@ local function buildPlayerDataUI()
     title.TextTruncate = Enum.TextTruncate.AtEnd
     title.Text = "Stat"
     title.Parent = titleBar
-
-    -- Nút "Data" nằm kế nút "Làm mới"
     local dataBtn = Instance.new("TextButton")
     dataBtn.Name = "DataBtn"
     dataBtn.Size = UDim2.fromOffset(38, 26)
@@ -4324,7 +4001,6 @@ local function buildPlayerDataUI()
     dataBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     dataBtn.Text = "Data"
     dataBtn.Parent = titleBar
-
     local refreshBtn = Instance.new("TextButton")
     refreshBtn.Size = UDim2.fromOffset(54, 26)
     refreshBtn.Position = UDim2.new(1, -86, 0.5, -13)
@@ -4335,7 +4011,6 @@ local function buildPlayerDataUI()
     refreshBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     refreshBtn.Text = "Save"
     refreshBtn.Parent = titleBar
-
     local closeBtn = Instance.new("TextButton")
     closeBtn.Size = UDim2.fromOffset(26, 26)
     closeBtn.Position = UDim2.new(1, -30, 0.5, -13)
@@ -4346,8 +4021,6 @@ local function buildPlayerDataUI()
     closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     closeBtn.Text = "×"
     closeBtn.Parent = titleBar
-
-    -- 列表
     local list = Instance.new("ScrollingFrame")
     list.Name = "List"
     list.Size = UDim2.new(1, -12, 1, -42)
@@ -4359,12 +4032,10 @@ local function buildPlayerDataUI()
     list.CanvasSize = UDim2.new(0, 0, 0, 0)
     list.AutomaticCanvasSize = Enum.AutomaticSize.Y
     list.Parent = main
-
     local layout = Instance.new("UIListLayout")
     layout.Padding = UDim.new(0, 4)
     layout.SortOrder = Enum.SortOrder.LayoutOrder
     layout.Parent = list
-
     local function createRow(order, parentFrame)
         parentFrame = parentFrame or list
         local row = Instance.new("Frame")
@@ -4375,26 +4046,21 @@ local function buildPlayerDataUI()
         row.BorderSizePixel = 0
         row.LayoutOrder = order
         row.Parent = parentFrame
-
         local c = Instance.new("UICorner")
         c.CornerRadius = UDim.new(0, 6)
         c.Parent = row
-
         local pad = Instance.new("UIPadding")
         pad.PaddingTop = UDim.new(0, 4)
         pad.PaddingBottom = UDim.new(0, 4)
         pad.PaddingLeft = UDim.new(0, 6)
         pad.PaddingRight = UDim.new(0, 6)
         pad.Parent = row
-
         local inner = Instance.new("UIListLayout")
         inner.Padding = UDim.new(0, 1)
         inner.SortOrder = Enum.SortOrder.LayoutOrder
         inner.Parent = row
-
         return row
     end
-
     local function createLine(parent, order, text, bold, color)
         local label = Instance.new("TextLabel")
         label.Size = UDim2.new(1, 0, 0, 0)
@@ -4411,8 +4077,6 @@ local function buildPlayerDataUI()
         label.Parent = parent
         return label
     end
-
-    -- Cửa sổ xem lại dữ liệu cũ đã lưu (1 -> 100) - làm rõ nét giống bảng gốc
     local historyFrame = Instance.new("Frame")
     historyFrame.Name = "HistoryPanel"
     historyFrame.Size = UDim2.fromOffset(280, 260)
@@ -4423,27 +4087,22 @@ local function buildPlayerDataUI()
     historyFrame.BorderSizePixel = 0
     historyFrame.Visible = false
     historyFrame.Parent = gui
-
     local hCorner = Instance.new("UICorner")
     hCorner.CornerRadius = UDim.new(0, 8)
     hCorner.Parent = historyFrame
-
     local hStroke = Instance.new("UIStroke")
     hStroke.Color = Color3.fromRGB(70, 70, 80)
     hStroke.Thickness = 1
     hStroke.Parent = historyFrame
-
     local hTitleBar = Instance.new("Frame")
     hTitleBar.Size = UDim2.new(1, 0, 0, 30)
     hTitleBar.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
     hTitleBar.BackgroundTransparency = 0
     hTitleBar.BorderSizePixel = 0
     hTitleBar.Parent = historyFrame
-
     local hTitleCorner = Instance.new("UICorner")
     hTitleCorner.CornerRadius = UDim.new(0, 8)
     hTitleCorner.Parent = hTitleBar
-
     local hTitle = Instance.new("TextLabel")
     hTitle.Size = UDim2.new(1, -68, 1, 0)
     hTitle.Position = UDim2.fromOffset(10, 0)
@@ -4456,7 +4115,6 @@ local function buildPlayerDataUI()
     hTitle.TextTruncate = Enum.TextTruncate.AtEnd
     hTitle.Text = "Data đã lưu (1-100)"
     hTitle.Parent = hTitleBar
-
     local hBackBtn = Instance.new("TextButton")
     hBackBtn.Size = UDim2.fromOffset(34, 24)
     hBackBtn.Position = UDim2.new(1, -64, 0.5, -12)
@@ -4470,7 +4128,6 @@ local function buildPlayerDataUI()
     hBackBtn.Text = "←"
     hBackBtn.Visible = false
     hBackBtn.Parent = hTitleBar
-
     local hCloseBtn = Instance.new("TextButton")
     hCloseBtn.Size = UDim2.fromOffset(26, 26)
     hCloseBtn.Position = UDim2.new(1, -30, 0.5, -13)
@@ -4483,7 +4140,6 @@ local function buildPlayerDataUI()
     hCloseBtn.TextTransparency = 0
     hCloseBtn.Text = "×"
     hCloseBtn.Parent = hTitleBar
-
     local hList = Instance.new("ScrollingFrame")
     hList.Size = UDim2.new(1, -12, 1, -42)
     hList.Position = UDim2.fromOffset(6, 36)
@@ -4494,15 +4150,12 @@ local function buildPlayerDataUI()
     hList.CanvasSize = UDim2.new(0, 0, 0, 0)
     hList.AutomaticCanvasSize = Enum.AutomaticSize.Y
     hList.Parent = historyFrame
-
     local hLayout = Instance.new("UIListLayout")
     hLayout.Padding = UDim.new(0, 4)
     hLayout.SortOrder = Enum.SortOrder.LayoutOrder
     hLayout.Parent = hList
-
     local selectedHistoryIndex = nil
     local renderHistoryList
-
     local function renderSnapshotDetail(index)
         local snap = savedDataHistory[index]
         if not snap then
@@ -4510,17 +4163,14 @@ local function buildPlayerDataUI()
             renderHistoryList()
             return
         end
-
         selectedHistoryIndex = index
         hBackBtn.Visible = true
         hTitle.Text = string.format("Bảng #%d (%s)", index, snap.savedAt)
-
         for _, child in ipairs(hList:GetChildren()) do
             if child:IsA("Frame") or child:IsA("TextButton") then
                 child:Destroy()
             end
         end
-
         local order = 0
         if #snap.players == 0 then
             order = order + 1
@@ -4528,12 +4178,10 @@ local function buildPlayerDataUI()
             createLine(row, 1, "Không có người chơi trong bản lưu", true)
             return
         end
-
         for _, pData in ipairs(snap.players) do
             order = order + 1
             local row = createRow(order, hList)
             createLine(row, 1, pData.name, true, Color3.fromRGB(120, 200, 255))
-
             if #pData.entries > 0 then
                 for i, lineText in ipairs(pData.entries) do
                     createLine(row, i + 1, lineText, false)
@@ -4544,28 +4192,23 @@ local function buildPlayerDataUI()
             end
         end
     end
-
     renderHistoryList = function()
         selectedHistoryIndex = nil
         hBackBtn.Visible = false
         hTitle.Text = string.format("Data đã lưu (%d/%d)", #savedDataHistory, MAX_SAVED_HISTORY)
-
         for _, child in ipairs(hList:GetChildren()) do
             if child:IsA("Frame") or child:IsA("TextButton") then
                 child:Destroy()
             end
         end
-
         if #savedDataHistory == 0 then
             local row = createRow(1, hList)
             createLine(row, 1, "Chưa có dữ liệu cũ nào được lưu", true, Color3.fromRGB(230, 230, 235))
-            createLine(row, 2, "Bấm 'Làm mới' hoặc mở lại bảng dữ liệu để tự động lưu.", false, Color3.fromRGB(180, 180, 190))
+            createLine(row, 2, "Bấm 'Save' hoặc mở lại bảng dữ liệu để tự động lưu.", false, Color3.fromRGB(180, 180, 190))
             return
         end
-
         for idx = 1, #savedDataHistory do
             local snap = savedDataHistory[idx]
-
             local itemBtn = Instance.new("TextButton")
             itemBtn.Size = UDim2.new(1, -8, 0, 38)
             itemBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 44)
@@ -4575,11 +4218,9 @@ local function buildPlayerDataUI()
             itemBtn.AutoButtonColor = true
             itemBtn.LayoutOrder = idx
             itemBtn.Parent = hList
-
             local iCorner = Instance.new("UICorner")
             iCorner.CornerRadius = UDim.new(0, 6)
             iCorner.Parent = itemBtn
-
             local titleLbl = Instance.new("TextLabel")
             titleLbl.Size = UDim2.new(1, -12, 0, 18)
             titleLbl.Position = UDim2.fromOffset(6, 2)
@@ -4591,7 +4232,6 @@ local function buildPlayerDataUI()
             titleLbl.TextXAlignment = Enum.TextXAlignment.Left
             titleLbl.Text = string.format("#%d - %d người chơi", idx, #snap.players)
             titleLbl.Parent = itemBtn
-
             local timeLbl = Instance.new("TextLabel")
             timeLbl.Size = UDim2.new(1, -12, 0, 16)
             timeLbl.Position = UDim2.fromOffset(6, 19)
@@ -4603,40 +4243,32 @@ local function buildPlayerDataUI()
             timeLbl.TextXAlignment = Enum.TextXAlignment.Left
             timeLbl.Text = "Lưu lúc: " .. snap.savedAt
             timeLbl.Parent = itemBtn
-
             itemBtn.MouseButton1Click:Connect(function()
                 renderSnapshotDetail(idx)
             end)
         end
     end
-
     local function render()
         for _, child in ipairs(list:GetChildren()) do
             if child:IsA("Frame") then
                 child:Destroy()
             end
         end
-
         local players = Players:GetPlayers()
         local order = 0
-
         if #players == 0 then
             order = order + 1
             local row = createRow(order)
             createLine(row, 1, "Không có người chơi", true)
         end
-
         for _, player in ipairs(players) do
             order = order + 1
             local row = createRow(order)
-
             local isMe = (player == LocalPlayer)
             local nameText = player.Name .. (isMe and " (Bạn)" or "")
             createLine(row, 1, nameText, true, Color3.fromRGB(120, 200, 255))
-
             local upgrades = player:FindFirstChild("Upgrades")
             local count = 0
-
             if upgrades then
                 for _, upg in ipairs(upgrades:GetChildren()) do
                     local cn = localization[upg.Name]
@@ -4650,41 +4282,32 @@ local function buildPlayerDataUI()
                     end
                 end
             end
-
             if count == 0 then
                 createLine(row, 2, "Không có dữ liệu (máy chủ không đồng bộ)", false,
                     Color3.fromRGB(160, 160, 170))
             end
         end
-
         hasLoadedOnce = true
     end
-
-    -- 连接管理
     local conns = {}
     local function bind(signal, fn)
         local c = signal:Connect(fn)
         table.insert(conns, c)
         return c
     end
-
     gui.Destroying:Connect(function()
         for _, c in ipairs(conns) do
             pcall(function() c:Disconnect() end)
         end
         conns = {}
     end)
-
-    -- 拖动
     local dragging, dragStart, startPos
-
     bind(titleBar.InputBegan, function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true
             dragStart = input.Position
             startPos = main.Position
-
             local conn
             conn = input.Changed:Connect(function()
                 if input.UserInputState == Enum.UserInputState.End then
@@ -4694,7 +4317,6 @@ local function buildPlayerDataUI()
             end)
         end
     end)
-
     bind(UserInputService.InputChanged, function(input)
         if not dragging then return end
         if input.UserInputType == Enum.UserInputType.MouseMovement
@@ -4706,8 +4328,6 @@ local function buildPlayerDataUI()
             )
         end
     end)
-
-    -- Tự động lưu dữ liệu cũ trước khi làm mới
     bind(refreshBtn.MouseButton1Click, function()
         savePreviousDataSnapshot()
         render()
@@ -4715,8 +4335,6 @@ local function buildPlayerDataUI()
             renderHistoryList()
         end
     end)
-
-    -- Mở/đóng bảng xem lại dữ liệu cũ khi bấm nút "Data"
     bind(dataBtn.MouseButton1Click, function()
         historyFrame.Visible = not historyFrame.Visible
         if historyFrame.Visible then
@@ -4727,36 +4345,28 @@ local function buildPlayerDataUI()
             end
         end
     end)
-
     bind(hBackBtn.MouseButton1Click, function()
         renderHistoryList()
     end)
-
     bind(hCloseBtn.MouseButton1Click, function()
         historyFrame.Visible = false
     end)
-
     bind(closeBtn.MouseButton1Click, function()
         gui:Destroy()
         playerDataUI = nil
     end)
-
     bind(Players.PlayerAdded, function()
         task.delay(1, function()
             if gui.Parent then render() end
         end)
     end)
-
     bind(Players.PlayerRemoving, function()
         if gui.Parent then render() end
     end)
-
-    -- Nếu đã từng tải dữ liệu trước đó và mở lại bảng thì tự lưu bản cũ trước khi tải lại
     if #savedDataHistory > 0 or playerDataUI ~= nil then
         hasLoadedOnce = true
         savePreviousDataSnapshot()
     end
-
     render()
     return gui
 end
@@ -4771,93 +4381,28 @@ local function togglePlayerDataUI()
         Message("Stat", "Đã mở bảng dữ liệu", 2)
     end
 end
--- 打滑消除
-local function toggleSlippageElimination(enabled)
-    if enabled then
-        -- 开启打滑消除
-        if slippageConnection then
-            slippageConnection:Disconnect()
-            slippageConnection = nil
-        end
-        
-        slippageEliminationEnabled = true
-        slippageConnection = game:GetService("RunService").RenderStepped:Connect(function()
-            if not slippageEliminationEnabled then return end
-            
-            local character = LocalPlayer.Character
-            if not character then return end
-            
-            local humanoid = character:FindFirstChildOfClass("Humanoid")
-            local rootPart = character:FindFirstChild("HumanoidRootPart")
-            if not humanoid or not rootPart then return end
-            
-            -- 获取玩家输入的移动方向
-            local moveDirection = humanoid.MoveDirection
-            
-            -- 直接使用Humanoid当前的WalkSpeed作为最大速度
-            local maxSpeed = humanoid.WalkSpeed
-            
-            -- 计算目标速度向量
-            local targetVelocity = moveDirection * maxSpeed
-            
-            -- 使用线性插值平滑过渡速度
-            if moveDirection.Magnitude > 0 then
-                -- 加速时：向目标速度靠近
-                currentVelocity = currentVelocity:Lerp(targetVelocity, ACCELERATION)
-            else
-                -- 减速时：逐渐归零
-                currentVelocity = currentVelocity:Lerp(Vector3.new(0, 0, 0), DECELERATION)
-            end
-            
-            -- 应用速度到角色（保留Y轴速度）
-            local rootVelocity = rootPart.Velocity
-            rootPart.Velocity = Vector3.new(currentVelocity.X, rootVelocity.Y, currentVelocity.Z)
-        end)
-        Message("Chống trượt", "Đã bật chống trượt", 2)
-    else
-        -- 关闭打滑消除
-        slippageEliminationEnabled = false
-        if slippageConnection then
-            slippageConnection:Disconnect()
-            slippageConnection = nil
-        end
-        Message("Chống trượt", "Đã tắt chống trượt", 2)
-    end
-end
 
-
-	-- ===================== GHIM NHÂN VẬT, GHIM TIÊU CỰ MÀN HÌNH & SHIFT LOCK =====================
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local Workspace = game:GetService("Workspace")
-
-local LocalPlayer = Players.LocalPlayer
-
+-- ===================== GHIM NHÂN VẬT, GHIM TIÊU CỰ MÀN HÌNH & SHIFT LOCK =====================
 local pinCharacterEnabled = false
 local pinCharacterConn = nil
 local savedPinnedCFrame = nil
 local savedWalkSpeed = nil
 local savedJumpPower = nil
 local savedUseJumpPower = nil
-
 local pinCameraEnabled = false
 local savedCameraCFrame = nil
 local savedCameraFOV = nil
 local savedCameraSubject = nil
-
 local shiftLockEnabled = false
 local shiftLockRenderConn = nil
 local shiftLockCharConn = nil
 local savedAutoRotate = nil
 local SHIFT_LOCK_OFFSET = Vector3.new(1.75, 0.25, 0)
 local SHIFT_LOCK_DISTANCE = 10
-
 local hotkeyRConn = nil
 local syncPinPanelButtons = nil
 local pinPanelGui = nil
 local pinPanelEnabled = false
-
 local CHAR_BIND_NAME = "PinCharacterLock_Bind"
 local CAM_BIND_NAME = "PinCameraLock_Bind"
 local SHIFT_LOCK_BIND_NAME = "CustomShiftLock_Bind"
@@ -4929,7 +4474,6 @@ local function restoreHumanoidMovement(humanoid)
 	end)
 end
 
--- Tính năng 1: Ghim nhân vật đứng yên tại vị trí hiện tại
 local function togglePinCharacter(enabled)
 	pcall(function()
 		RunService:UnbindFromRenderStep(CHAR_BIND_NAME)
@@ -4938,15 +4482,12 @@ local function togglePinCharacter(enabled)
 		pinCharacterConn:Disconnect()
 		pinCharacterConn = nil
 	end
-
 	local lp = getLocalPlr()
-	local character = lp and lp.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local rootPart = character and character:FindFirstChild("HumanoidRootPart")
-
+	local char = lp and lp.Character
+	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+	local rootPart = char and char:FindFirstChild("HumanoidRootPart")
 	if enabled then
 		pinCharacterEnabled = true
-
 		if rootPart then
 			savedPinnedCFrame = rootPart.CFrame
 			pcall(function()
@@ -4956,15 +4497,13 @@ local function togglePinCharacter(enabled)
 			end)
 		end
 		freezeHumanoidMovement(humanoid)
-
 		pcall(function()
 			RunService:BindToRenderStep(CHAR_BIND_NAME, Enum.RenderPriority.Input.Value + 1, function()
 				if not pinCharacterEnabled then return end
 				local curPlr = getLocalPlr()
-				local char = curPlr and curPlr.Character
-				local hum = char and char:FindFirstChildOfClass("Humanoid")
-				local hrp = char and char:FindFirstChild("HumanoidRootPart")
-
+				local c = curPlr and curPlr.Character
+				local hum = c and c:FindFirstChildOfClass("Humanoid")
+				local hrp = c and c:FindFirstChild("HumanoidRootPart")
 				if hrp then
 					if not savedPinnedCFrame then
 						savedPinnedCFrame = hrp.CFrame
@@ -4981,7 +4520,6 @@ local function togglePinCharacter(enabled)
 				freezeHumanoidMovement(hum)
 			end)
 		end)
-
 		if lp then
 			pinCharacterConn = lp.CharacterAdded:Connect(function(newChar)
 				if not pinCharacterEnabled then return end
@@ -5000,12 +4538,10 @@ local function togglePinCharacter(enabled)
 				freezeHumanoidMovement(newHum)
 			end)
 		end
-
 		notify("Ghim", "Đã bật ghim nhân vật")
 	else
 		pinCharacterEnabled = false
 		savedPinnedCFrame = nil
-
 		if rootPart then
 			pcall(function()
 				rootPart.Anchored = false
@@ -5017,23 +4553,18 @@ local function togglePinCharacter(enabled)
 		savedWalkSpeed = nil
 		savedJumpPower = nil
 		savedUseJumpPower = nil
-
 		notify("Ghim", "Đã tắt ghim nhân vật")
 	end
-
 	if syncPinPanelButtons then
 		syncPinPanelButtons()
 	end
 end
 
--- Tính năng 2: Ghim tiêu cự màn hình (cố định góc nhìn & tiêu cự camera tại lúc bật)
 local function togglePinCamera(enabled)
 	pcall(function()
 		RunService:UnbindFromRenderStep(CAM_BIND_NAME)
 	end)
-
 	local camera = Workspace.CurrentCamera
-
 	if enabled then
 		pinCameraEnabled = true
 		if camera then
@@ -5046,7 +4577,6 @@ local function togglePinCamera(enabled)
 				camera.FieldOfView = savedCameraFOV
 			end)
 		end
-
 		pcall(function()
 			RunService:BindToRenderStep(CAM_BIND_NAME, Enum.RenderPriority.Camera.Value + 5, function()
 				if not pinCameraEnabled then return end
@@ -5064,7 +4594,6 @@ local function togglePinCamera(enabled)
 				end
 			end)
 		end)
-
 		notify("Ghim màn hình", "Đã bật ghim tiêu cự màn hình")
 	else
 		pinCameraEnabled = false
@@ -5075,8 +4604,8 @@ local function togglePinCamera(enabled)
 					camera.CameraSubject = savedCameraSubject
 				else
 					local lp = getLocalPlr()
-					local char = lp and lp.Character
-					local hum = char and char:FindFirstChildOfClass("Humanoid")
+					local c = lp and lp.Character
+					local hum = c and c:FindFirstChildOfClass("Humanoid")
 					if hum then
 						camera.CameraSubject = hum
 					end
@@ -5089,19 +4618,16 @@ local function togglePinCamera(enabled)
 		savedCameraCFrame = nil
 		savedCameraFOV = nil
 		savedCameraSubject = nil
-
 		notify("Ghim màn hình", "Đã tắt ghim tiêu cự màn hình")
 	end
-
 	if syncPinPanelButtons then
 		syncPinPanelButtons()
 	end
 end
 
--- Tính năng 3: Shift Lock (khóa chuột ở tâm màn hình, xoay góc nhìn theo chuột & xoay nhân vật theo hướng camera)
-local function applyShiftLockState(character, active)
-	if not character then return end
-	local hum = character:FindFirstChildOfClass("Humanoid")
+local function applyShiftLockState(c, active)
+	if not c then return end
+	local hum = c:FindFirstChildOfClass("Humanoid")
 	if hum then
 		pcall(function()
 			if active then
@@ -5134,19 +4660,15 @@ local function toggleShiftLock(enabled)
 		shiftLockCharConn:Disconnect()
 		shiftLockCharConn = nil
 	end
-
 	local lp = getLocalPlr()
-	local character = lp and lp.Character
-
+	local c = lp and lp.Character
 	if enabled then
 		shiftLockEnabled = true
 		savedAutoRotate = nil
-		applyShiftLockState(character, true)
-
+		applyShiftLockState(c, true)
 		pcall(function()
 			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 		end)
-
 		local function stepShiftLock()
 			if not shiftLockEnabled or pinCameraEnabled then return end
 			local curPlr = getLocalPlr()
@@ -5155,15 +4677,12 @@ local function toggleShiftLock(enabled)
 			local hum = curChar and curChar:FindFirstChildOfClass("Humanoid")
 			local cam = Workspace.CurrentCamera
 			if not hrp or not cam then return end
-
 			pcall(function()
 				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 				if hum then
 					hum.AutoRotate = false
 					hum.CameraOffset = SHIFT_LOCK_OFFSET
 				end
-
-				-- Giữ góc nhìn sau lưng nhân vật và xoay theo hướng camera hiện tại
 				local lookDir = cam.CFrame.LookVector
 				local flatLook = Vector3.new(lookDir.X, 0, lookDir.Z)
 				if flatLook.Magnitude > 0.001 then
@@ -5172,7 +4691,6 @@ local function toggleShiftLock(enabled)
 						hrp.CFrame = CFrame.lookAt(hrp.Position, hrp.Position + flatLook)
 					end
 				end
-
 				if cam.CameraType == Enum.CameraType.Scriptable then
 					local focusPos = hrp.Position + Vector3.new(0, 1.6, 0) + cam.CFrame.RightVector * SHIFT_LOCK_OFFSET.X
 					local camPos = focusPos - lookDir.Unit * SHIFT_LOCK_DISTANCE
@@ -5180,14 +4698,12 @@ local function toggleShiftLock(enabled)
 				end
 			end)
 		end
-
 		local boundOk = pcall(function()
 			RunService:BindToRenderStep(SHIFT_LOCK_BIND_NAME, Enum.RenderPriority.Camera.Value + 2, stepShiftLock)
 		end)
 		if not boundOk then
 			shiftLockRenderConn = RunService.RenderStepped:Connect(stepShiftLock)
 		end
-
 		if lp then
 			shiftLockCharConn = lp.CharacterAdded:Connect(function(newChar)
 				if not shiftLockEnabled then return end
@@ -5197,13 +4713,11 @@ local function toggleShiftLock(enabled)
 				applyShiftLockState(newChar, true)
 			end)
 		end
-
 		notify("Shift Lock", "Đã bật Shift Lock")
 	else
 		shiftLockEnabled = false
-		applyShiftLockState(character, false)
+		applyShiftLockState(c, false)
 		savedAutoRotate = nil
-
 		pcall(function()
 			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 			local cam = Workspace.CurrentCamera
@@ -5211,19 +4725,15 @@ local function toggleShiftLock(enabled)
 				cam.CameraType = Enum.CameraType.Custom
 			end
 		end)
-
 		notify("Shift Lock", "Đã tắt Shift Lock")
 	end
-
 	if syncPinPanelButtons then
 		syncPinPanelButtons()
 	end
 end
 
--- Lệnh dừng nhanh bằng phím R trên PC/Laptop
 local function stopAllPinModesByHotkey()
 	local stoppedAny = false
-
 	if pinCharacterEnabled then
 		togglePinCharacter(false)
 		stoppedAny = true
@@ -5236,11 +4746,9 @@ local function stopAllPinModesByHotkey()
 		toggleShiftLock(false)
 		stoppedAny = true
 	end
-
 	if syncPinPanelButtons then
 		syncPinPanelButtons()
 	end
-
 	if not stoppedAny then
 		notify("Phím R", "Không có chế độ nào đang bật")
 	end
@@ -5250,7 +4758,6 @@ if hotkeyRConn then
 	hotkeyRConn:Disconnect()
 	hotkeyRConn = nil
 end
-
 hotkeyRConn = UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if gameProcessed then return end
 	if UserInputService:GetFocusedTextBox() then return end
@@ -5259,16 +4766,13 @@ hotkeyRConn = UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	end
 end)
 
--- Ô tính năng nổi (Ghim nhân vật, Ghim tiêu cự & Shift Lock) có thể kéo di chuyển
 local function createPinControlPanel()
 	local parent = getGuiParent()
 	if not parent then return end
-
 	local oldGui = parent:FindFirstChild("PinControlPanelGui")
 	if oldGui then
 		oldGui:Destroy()
 	end
-
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "PinControlPanelGui"
 	gui.ResetOnSpawn = false
@@ -5321,13 +4825,11 @@ local function createPinControlPanel()
 	closeBtn.TextColor3 = Color3.fromRGB(210, 210, 218)
 	closeBtn.Parent = panel
 
-	-- Kéo thả di chuyển bảng
 	do
 		local dragging = false
 		local dragStart = nil
 		local startPos = nil
 		local renderConn = nil
-
 		local function stopDrag()
 			dragging = false
 			dragStart = nil
@@ -5337,13 +4839,11 @@ local function createPinControlPanel()
 				renderConn = nil
 			end
 		end
-
 		header.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				dragging = true
 				dragStart = Vector2.new(input.Position.X, input.Position.Y)
 				startPos = panel.Position
-
 				if renderConn then
 					renderConn:Disconnect()
 				end
@@ -5360,7 +4860,6 @@ local function createPinControlPanel()
 						startPos.Y.Offset + delta.Y
 					)
 				end)
-
 				input.Changed:Connect(function()
 					if input.UserInputState == Enum.UserInputState.End then
 						stopDrag()
@@ -5368,7 +4867,6 @@ local function createPinControlPanel()
 				end)
 			end
 		end)
-
 		UserInputService.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				if dragging then
@@ -5433,10 +4931,8 @@ local function createPinControlPanel()
 		if not panel or not panel.Parent then return end
 		charBtn.Text = pinCharacterEnabled and "Ghim nhân vật: Bật" or "Ghim nhân vật: Tắt"
 		charBtn.BackgroundColor3 = pinCharacterEnabled and Color3.fromRGB(75, 165, 95) or Color3.fromRGB(48, 46, 46)
-
 		camBtn.Text = pinCameraEnabled and "Ghim tiêu cự: Bật" or "Ghim tiêu cự: Tắt"
 		camBtn.BackgroundColor3 = pinCameraEnabled and Color3.fromRGB(75, 165, 95) or Color3.fromRGB(48, 46, 46)
-
 		lockBtn.Text = shiftLockEnabled and "Shift Lock: Bật" or "Shift Lock: Tắt"
 		lockBtn.BackgroundColor3 = shiftLockEnabled and Color3.fromRGB(75, 165, 95) or Color3.fromRGB(48, 46, 46)
 	end
@@ -5447,57 +4943,21 @@ local function createPinControlPanel()
 			pinPanelGui.Enabled = false
 		end
 	end)
-
 	charBtn.MouseButton1Click:Connect(function()
 		togglePinCharacter(not pinCharacterEnabled)
 	end)
-
 	camBtn.MouseButton1Click:Connect(function()
 		togglePinCamera(not pinCameraEnabled)
 	end)
-
 	lockBtn.MouseButton1Click:Connect(function()
 		toggleShiftLock(not shiftLockEnabled)
 	end)
-
 	syncPinPanelButtons()
 end
-
--- Hàm bật/tắt bảng Ghim từ menu hoặc script chính
-local function togglePinPanel(enabled)
-	if type(enabled) == "boolean" then
-		pinPanelEnabled = enabled
-	else
-		pinPanelEnabled = not pinPanelEnabled
-	end
-
-	if not pinPanelGui or not pinPanelGui.Parent then
-		createPinControlPanel()
-	end
-
-	if pinPanelGui then
-		pinPanelGui.Enabled = pinPanelEnabled
-	end
-
-	if syncPinPanelButtons then
-		syncPinPanelButtons()
-	end
-end
-
-local function TogglePinUI()
-	togglePinPanel(not pinPanelEnabled)
-end
-
 createPinControlPanel()
 
-
-
-
-
--- 重力锁定
 local function toggleGravityLock(enabled)
     if enabled then
-        -- 开启重力锁定
         if gravityLockConnection then
             task.cancel(gravityLockConnection)
             gravityLockConnection = nil
@@ -5506,13 +4966,12 @@ local function toggleGravityLock(enabled)
         gravityLockEnabled = true
         gravityLockConnection = task.spawn(function()
             while gravityLockEnabled do
-                workspace.Gravity = 99999999 -- 默认重力
+                workspace.Gravity = 99999999
                 task.wait(0.1)
             end
         end)
         Message("Gravity", "Đã bật Gravity", 2)
     else
-        -- 关闭重力锁定
         gravityLockEnabled = false
         if gravityLockConnection then
             task.cancel(gravityLockConnection)
@@ -5522,12 +4981,11 @@ local function toggleGravityLock(enabled)
     end
 end
 
--- 抓取功能
 local function grabForwardObject()
-    local character = LocalPlayer.Character
-    if not character then return end
+    local char = LocalPlayer.Character
+    if not char then return end
     
-    local events = character:FindFirstChild("Events")
+    local events = char:FindFirstChild("Events")
     if not events then return end
     
     local grabEvent = events:FindFirstChild("Grab")
@@ -5536,197 +4994,30 @@ local function grabForwardObject()
     grabEvent:FireServer(false, false, true)
 end
 
--- 创建持续抓取UI
-local function CreateContinuousGrabUI()
-    if continuousGrabUI then
-        continuousGrabUI:Destroy()
-        continuousGrabUI = nil
-    end
-
-    local gui = Instance.new("ScreenGui")
-    gui.Name = "ContinuousGrabUI"
-    gui.ResetOnSpawn = false
-    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    gui.Enabled = true
-    gui.IgnoreGuiInset = true
-    pcall(function()
-        gui.Parent = CoreGui
-    end)
-    if gui.Parent ~= CoreGui then
-        gui.Parent = PlayerGui
-    end
-
-    local mainFrame = Instance.new("Frame")
-    mainFrame.Name = "mainFrame"
-    mainFrame.Parent = gui
-    mainFrame.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
-    mainFrame.BorderSizePixel = 0
-    mainFrame.Position = UDim2.new(0, 150, 0.55, 0)
-    mainFrame.Size = UDim2.fromOffset(64, 64)
-    mainFrame.Active = true
-    mainFrame.Draggable = false
-    mainFrame.ClipsDescendants = true
-
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(1, 0)
-    corner.Parent = mainFrame
-
-    local shadow = Instance.new("UIStroke")
-    shadow.Color = Color3.fromRGB(70, 200, 120)
-    shadow.Transparency = 0
-    shadow.Thickness = 2
-    shadow.Parent = mainFrame
-
-    local grabButton = Instance.new("TextButton")
-    grabButton.Name = "grabButton"
-    grabButton.Parent = mainFrame
-    grabButton.BackgroundColor3 = Color3.fromRGB(30, 30, 34)
-    grabButton.BackgroundTransparency = 0.1
-    grabButton.AutoButtonColor = false
-    grabButton.BorderSizePixel = 0
-    grabButton.Size = UDim2.new(1, 0, 1, 0)
-    grabButton.Position = UDim2.new(0, 0, 0, 0)
-    grabButton.Font = Enum.Font.GothamBold
-    grabButton.Text = "✋"
-    grabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-    grabButton.TextSize = 32
-    grabButton.ZIndex = 2
-
-    local buttonCorner = Instance.new("UICorner")
-    buttonCorner.CornerRadius = UDim.new(1, 0)
-    buttonCorner.Parent = grabButton
-
-    local dragging = false
-    local dragStart = Vector2.new()
-    local startPos = UDim2.new()
-    local clickStarted = false
-    local clickStartPos = Vector2.new()
-
-    grabButton.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            clickStarted = true
-            dragStart = input.Position
-            clickStartPos = input.Position
-            startPos = mainFrame.Position
-            UserInputService.MouseIconEnabled = false
-        end
-    end)
-
-    grabButton.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            local delta = input.Position - dragStart
-            mainFrame.Position = UDim2.new(
-                startPos.X.Scale,
-                startPos.X.Offset + delta.X,
-                startPos.Y.Scale,
-                startPos.Y.Offset + delta.Y
-            )
-        end
-    end)
-
-    grabButton.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
-            UserInputService.MouseIconEnabled = true
-            
-            if clickStarted then
-                local delta = input.Position - clickStartPos
-                if delta.Magnitude < 5 then
-                    grabForwardObject()
-                end
-                clickStarted = false
-            end
-        end
-    end)
-
-    grabButton.MouseEnter:Connect(function()
-        TweenService:Create(grabButton, TweenInfo.new(0.15), {
-            BackgroundColor3 = Color3.fromRGB(45, 45, 52)
-        }):Play()
-    end)
-
-    grabButton.MouseLeave:Connect(function()
-        TweenService:Create(grabButton, TweenInfo.new(0.15), {
-            BackgroundColor3 = Color3.fromRGB(30, 30, 34)
-        }):Play()
-    end)
-
-    continuousGrabUI = gui
-    return gui
-end
-
--- 持续抓取
-local function toggleContinuousGrab(enabled)
-    if enabled then
-        continuousGrabEnabled = true
-        CreateContinuousGrabUI()
-        
-        continuousGrabConnection = UserInputService.InputBegan:Connect(function(input, processed)
-            if processed then return end
-            if input.KeyCode == Enum.KeyCode.F then
-                grabForwardObject()
-            end
-        end)
-        
-        Message("Tự động bắt", "Đã bật tự động bắt\nNhấn F để bắt", 2)
-    else
-        continuousGrabEnabled = false
-        
-        if continuousGrabConnection then
-            continuousGrabConnection:Disconnect()
-            continuousGrabConnection = nil
-        end
-        
-        if continuousGrabUI then
-            continuousGrabUI:Destroy()
-            continuousGrabUI = nil
-        end
-        
-        Message("Tự động bắt", "Đã tắt tự động bắt", 2)
-    end
-end
-
--- 获取玩家进食量
 local function getCurrency()
-    -- 尝试从不同位置获取进食量
     local currency = 0
-    
-    -- 方法1: 检查Leaderstats
     if LocalPlayer:FindFirstChild("leaderstats") then
         local leaderstats = LocalPlayer.leaderstats
-        -- 常见的货币名称
         local currencyNames = {"Money", "Cash", "Coins", "Gold", "Currency", "USD", "Xu", "Tiền", "Dollars", "Credits", "Points", "Tokens", "Gems"}
-        
         for _, name in ipairs(currencyNames) do
             local currencyValue = leaderstats:FindFirstChild(name)
             if currencyValue and (currencyValue:IsA("IntValue") or currencyValue:IsA("NumberValue") or currencyValue:IsA("Int64Value")) then
-                currency = currencyValue.Value
-                return currency
+                return currencyValue.Value
             end
         end
-        
-        -- 检查leaderstats中的所有数值类型子对象
         for _, child in ipairs(leaderstats:GetChildren()) do
             if child:IsA("IntValue") or child:IsA("NumberValue") or child:IsA("Int64Value") then
-                currency = child.Value
-                return currency
+                return child.Value
             end
         end
     end
-    
-    -- 方法2: 检查Currencies文件夹
     if LocalPlayer:FindFirstChild("Currencies") then
-        local currencies = LocalPlayer.Currencies
-        for _, currencyValue in ipairs(currencies:GetChildren()) do
+        for _, currencyValue in ipairs(LocalPlayer.Currencies:GetChildren()) do
             if currencyValue:IsA("IntValue") or currencyValue:IsA("NumberValue") or currencyValue:IsA("Int64Value") then
-                currency = currencyValue.Value
-                return currency
+                return currencyValue.Value
             end
         end
     end
-    
-    -- 方法3: 检查Player属性
     for _, child in ipairs(LocalPlayer:GetChildren()) do
         if (child:IsA("IntValue") or child:IsA("NumberValue") or child:IsA("Int64Value")) and 
            (string.lower(child.Name):find("money") or string.lower(child.Name):find("cash") or 
@@ -5734,88 +5025,52 @@ local function getCurrency()
             string.lower(child.Name):find("currency") or string.lower(child.Name):find("dollar") or
             string.lower(child.Name):find("credit") or string.lower(child.Name):find("point") or
             string.lower(child.Name):find("token") or string.lower(child.Name):find("gem")) then
-            currency = child.Value
-            return currency
+            return child.Value
         end
     end
-    
-    -- 方法4: 检查可能的特殊存储位置
     local specialLocations = {
         LocalPlayer:FindFirstChild("Stats"),
         LocalPlayer:FindFirstChild("Data"),
         LocalPlayer:FindFirstChild("PlayerData"),
         LocalPlayer:FindFirstChild("Currency")
     }
-    
     for _, location in ipairs(specialLocations) do
         if location then
             for _, child in ipairs(location:GetChildren()) do
                 if child:IsA("IntValue") or child:IsA("NumberValue") or child:IsA("Int64Value") then
-                    currency = child.Value
-                    return currency
+                    return child.Value
                 end
             end
         end
     end
-    
     return currency
 end
 
--- 根据进食量计算传送距离
 local function getDistanceByCurrency(currency)
-    if currency < 3000 then
-        return 0
-    elseif currency < 15000 then
-        return 6
-    elseif currency < 40000 then
-        return 10
-    elseif currency < 80000 then
-        return 20
-    elseif currency < 150000 then
-        return 30
-    elseif currency < 300000 then
-        return 40
-    elseif currency < 500000 then
-        return 50
-    elseif currency < 800000 then
-        return 60
-    elseif currency < 1200000 then
-        return 70
-    elseif currency < 2000000 then
-        return 80
-    elseif currency < 3000000 then
-        return 90
-    elseif currency < 4000000 then
-        return 100
-    elseif currency < 5500000 then
-        return 110
-    elseif currency < 6300000 then
-        return 120
-    elseif currency < 8000000 then
-        return 130
-    else
-        return 210
-    end
+    if currency < 3000 then return 0
+    elseif currency < 15000 then return 6
+    elseif currency < 40000 then return 10
+    elseif currency < 80000 then return 20
+    elseif currency < 150000 then return 30
+    elseif currency < 300000 then return 40
+    elseif currency < 500000 then return 50
+    elseif currency < 800000 then return 60
+    elseif currency < 1200000 then return 70
+    elseif currency < 2000000 then return 80
+    elseif currency < 3000000 then return 90
+    elseif currency < 4000000 then return 100
+    elseif currency < 5500000 then return 110
+    elseif currency < 6300000 then return 120
+    elseif currency < 8000000 then return 130
+    else return 210 end
 end
 
--- 传送抓人
--- 传送抓人
-local function getForwardGrabPosition(character)
-    local rootPart = character.HumanoidRootPart
-    local direction = rootPart.CFrame.LookVector
-    local distance = 30
-    local grabPosition = rootPart.Position + direction * distance
-    return grabPosition
-end
-
-local pinnedTeleportUsers = {} -- [UserId] = true/false (dùng chung cho cả Dịch chuyển bắt & Dịch chuyển ném)
-
+local pinnedTeleportUsers = {}
 local function makeFrameMovable(targetFrame, dragHandle)
     local dragging = false
     local dragStart = nil
     local startPos = nil
     local renderConn = nil
-
     local function stopDragging()
         dragging = false
         dragStart = nil
@@ -5825,23 +5080,19 @@ local function makeFrameMovable(targetFrame, dragHandle)
             renderConn = nil
         end
     end
-
     dragHandle.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true
             dragStart = Vector2.new(input.Position.X, input.Position.Y)
             startPos = targetFrame.Position
-
             if renderConn then
                 renderConn:Disconnect()
             end
-
             renderConn = RunService.RenderStepped:Connect(function()
                 if not dragging or not dragStart or not startPos or not targetFrame.Parent then
                     stopDragging()
                     return
                 end
-
                 local mousePos = UserInputService:GetMouseLocation()
                 local delta = mousePos - dragStart
                 targetFrame.Position = UDim2.new(
@@ -5851,7 +5102,6 @@ local function makeFrameMovable(targetFrame, dragHandle)
                     startPos.Y.Offset + delta.Y
                 )
             end)
-
             input.Changed:Connect(function()
                 if input.UserInputState == Enum.UserInputState.End then
                     stopDragging()
@@ -5859,7 +5109,6 @@ local function makeFrameMovable(targetFrame, dragHandle)
             end)
         end
     end)
-
     UserInputService.InputEnded:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             if dragging then
@@ -5867,7 +5116,6 @@ local function makeFrameMovable(targetFrame, dragHandle)
             end
         end
     end)
-
     targetFrame.AncestryChanged:Connect(function(_, parent)
         if not parent then
             stopDragging()
@@ -5875,13 +5123,12 @@ local function makeFrameMovable(targetFrame, dragHandle)
     end)
 end
 
-local function buildTeleportPlayerListUI(config)
+local function buildTeleportPlayerListUI(cfg)
     local ROW_HEIGHT = 35
     local ROW_PADDING = 5
     local MAX_NO_SCROLL_PLAYERS = 5
     local HEADER_HEIGHT = 40
     local listFrameHeight = (ROW_HEIGHT * MAX_NO_SCROLL_PLAYERS) + (ROW_PADDING * (MAX_NO_SCROLL_PLAYERS - 1))
-
     local darkBgColor = Color3.fromRGB(32, 30, 30)
     local headerBgColor = Color3.fromRGB(40, 38, 38)
     local rowBgColor = Color3.fromRGB(48, 46, 46)
@@ -5891,7 +5138,7 @@ local function buildTeleportPlayerListUI(config)
     local subTextColor = Color3.fromRGB(190, 190, 198)
 
     local gui = Instance.new("ScreenGui")
-    gui.Name = config.guiName
+    gui.Name = cfg.guiName
     gui.ResetOnSpawn = false
     gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     gui.Enabled = true
@@ -5915,12 +5162,10 @@ local function buildTeleportPlayerListUI(config)
     mainFrame.Draggable = false
     mainFrame.ClipsDescendants = true
 
-    -- 窗口圆角
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 8)
     corner.Parent = mainFrame
 
-    -- 窗口阴影 / 边框
     local shadow = Instance.new("UIStroke")
     shadow.Color = borderColor
     shadow.Transparency = 0.35
@@ -5938,7 +5183,6 @@ local function buildTeleportPlayerListUI(config)
     titleBar.Active = true
     titleBar.Draggable = false
 
-    -- Nút kéo trong suốt phủ toàn bộ thanh tiêu đề để nhận input ổn định trên mọi môi trường
     local dragButton = Instance.new("TextButton")
     dragButton.Name = "dragButton"
     dragButton.Parent = titleBar
@@ -5957,7 +5201,7 @@ local function buildTeleportPlayerListUI(config)
     titleLabel.Size = UDim2.new(1, -40, 1, 0)
     titleLabel.Position = UDim2.new(0, 10, 0, 0)
     titleLabel.Font = Enum.Font.SourceSansBold
-    titleLabel.Text = config.titleText
+    titleLabel.Text = cfg.titleText
     titleLabel.TextColor3 = textLightColor
     titleLabel.TextSize = 16
     titleLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -5997,10 +5241,8 @@ local function buildTeleportPlayerListUI(config)
     UIListLayout.Padding = UDim.new(0, ROW_PADDING)
 
     local refreshList
-
     local function createPlayerRow(parent, plr, layoutOrder)
         local isPinned = pinnedTeleportUsers[plr.UserId] == true
-
         local rowFrame = Instance.new("Frame")
         rowFrame.Name = plr.DisplayName
         rowFrame.Parent = parent
@@ -6014,7 +5256,6 @@ local function buildTeleportPlayerListUI(config)
         rowCorner.CornerRadius = UDim.new(0, 4)
         rowCorner.Parent = rowFrame
 
-        -- Ô tích hình vuông ở đầu dòng để ghim người chơi lên đầu danh sách
         local pinBox = Instance.new("TextButton")
         pinBox.Name = "PinCheckbox"
         pinBox.Parent = rowFrame
@@ -6044,7 +5285,6 @@ local function buildTeleportPlayerListUI(config)
             end
         end)
 
-        -- Nút chọn người chơi để thực hiện hành động
         local playerbutton = Instance.new("TextButton")
         playerbutton.Name = "ActionButton"
         playerbutton.Parent = rowFrame
@@ -6055,7 +5295,7 @@ local function buildTeleportPlayerListUI(config)
         playerbutton.Font = isPinned and Enum.Font.SourceSansBold or Enum.Font.SourceSans
         local displayLabel = plr.DisplayName
         if plr.Name ~= plr.DisplayName then
-            displayLabel = displayLabel .. " (" .. plr.DisplayName .. ")"
+            displayLabel = displayLabel .. " (" .. plr.Name .. ")"
         end
         if isPinned then
             displayLabel = "★ " .. displayLabel
@@ -6068,10 +5308,9 @@ local function buildTeleportPlayerListUI(config)
         playerbutton.TextTruncate = Enum.TextTruncate.AtEnd
 
         playerbutton.MouseButton1Click:Connect(function()
-            config.onPlayerAction(plr)
+            cfg.onPlayerAction(plr)
         end)
 
-        -- 按钮悬停效果
         playerbutton.MouseEnter:Connect(function()
             TweenService:Create(rowFrame, TweenInfo.new(0.1), {
                 BackgroundColor3 = rowHoverColor
@@ -6089,65 +5328,52 @@ local function buildTeleportPlayerListUI(config)
         if not gui or not gui.Parent or not playersScroll or not playersScroll.Parent then
             return
         end
-
         for _, child in ipairs(playersScroll:GetChildren()) do
             if child:IsA("Frame") then
                 child:Destroy()
             end
         end
-
         local allPlayers = Players:GetPlayers()
         table.sort(allPlayers, function(a, b)
             local aPinned = pinnedTeleportUsers[a.UserId] == true
             local bPinned = pinnedTeleportUsers[b.UserId] == true
             if aPinned ~= bPinned then
-                return aPinned -- Người được ghim xếp lên đầu danh sách
+                return aPinned
             end
             return a.Name:lower() < b.Name:lower()
         end)
-
         for idx, plr in ipairs(allPlayers) do
             createPlayerRow(playersScroll, plr, idx)
         end
-
         local playerCount = #allPlayers
         local hasScroll = playerCount >= MAX_NO_SCROLL_PLAYERS
         local contentHeight = (playerCount > 0)
             and ((ROW_HEIGHT * playerCount) + (ROW_PADDING * (playerCount - 1)))
             or 0
-
         playersScroll.CanvasSize = UDim2.new(0, 0, 0, contentHeight)
         playersScroll.ScrollingEnabled = hasScroll
         playersScroll.ScrollBarThickness = hasScroll and 4 or 0
     end
 
     refreshList()
-
     local addedConn = Players.PlayerAdded:Connect(function()
         if gui and gui.Parent then
             refreshList()
         end
     end)
-
     local removingConn = Players.PlayerRemoving:Connect(function(plr)
         pinnedTeleportUsers[plr.UserId] = nil
         if gui and gui.Parent then
             refreshList()
         end
     end)
-
     gui.Destroying:Connect(function()
         if addedConn then addedConn:Disconnect() end
         if removingConn then removingConn:Disconnect() end
     end)
-
-    -- Kéo thanh tiêu đề qua dragButton để di chuyển bảng
     makeFrameMovable(mainFrame, dragButton)
-
-    -- 确保标题栏位置固定
     titleBar.Position = UDim2.new(0, 0, 0, 0)
     titleBar.Size = UDim2.new(1, 0, 0, HEADER_HEIGHT)
-
     return gui
 end
 
@@ -6156,39 +5382,29 @@ local function CreateTeleportGrabUI()
         teleportGrabUI:Destroy()
         teleportGrabUI = nil
     end
-
     local gui = buildTeleportPlayerListUI({
         guiName = "PlayerTeleportTool",
         titleText = "Dịch chuyển bắt",
         onPlayerAction = function(plr)
             local localPlayer = LocalPlayer
             if not localPlayer or not localPlayer.Character then return end
-
             local localHumanoidRootPart = localPlayer.Character:FindFirstChild("HumanoidRootPart")
             if not localHumanoidRootPart then return end
-
-            -- 先执行抓取命令（检查角色状态）
             if character and character:FindFirstChild("Humanoid") and character.Humanoid.Health > 0 then
                 grabForwardObject()
-                task.wait(0.2) -- 短暂延迟，确保抓取命令执行
+                task.wait(0.2)
             end
-
             if plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
-                -- 计算玩家身后的位置，使用目标玩家的Y轴
                 local playerRootPart = plr.Character.HumanoidRootPart
                 local currency = getCurrency()
                 local distance = getDistanceByCurrency(currency)
                 local behindPosition = playerRootPart.Position - playerRootPart.CFrame.LookVector * distance
-                -- 改为使用目标玩家的Y轴
                 behindPosition = Vector3.new(behindPosition.X, playerRootPart.Position.Y, behindPosition.Z)
-
-                -- 传送到玩家身后，确保人物保持直立
                 local direction = (playerRootPart.Position - behindPosition).Unit
                 localHumanoidRootPart.CFrame = CFrame.new(behindPosition, behindPosition + Vector3.new(direction.X, 0, direction.Z))
             end
         end
     })
-
     teleportGrabUI = gui
     return gui
 end
@@ -6202,42 +5418,32 @@ local function ToggleTeleportGrabUI()
     end
 end
 
--- 传送砸人
 local function CreateTeleportThrowUI()
     if teleportThrowUI then
         teleportThrowUI:Destroy()
         teleportThrowUI = nil
     end
-
     local gui = buildTeleportPlayerListUI({
         guiName = "TeleportThrowTool",
         titleText = "Dịch chuyển ném",
         onPlayerAction = function(plr)
             local localPlayer = LocalPlayer
             if not localPlayer or not localPlayer.Character then return end
-
             local localHumanoidRootPart = localPlayer.Character:FindFirstChild("HumanoidRootPart")
             if not localHumanoidRootPart then return end
-
-            -- 先执行抓取命令
             grabForwardObject()
             task.wait(0.4)
-
             if plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
-                -- 计算玩家身后的位置，保持自身Y轴不变
                 local playerRootPart = plr.Character.HumanoidRootPart
                 local currency = getCurrency()
                 local distance = getDistanceByCurrency(currency)
                 local behindPosition = playerRootPart.Position - playerRootPart.CFrame.LookVector * distance
                 behindPosition = Vector3.new(behindPosition.X, localHumanoidRootPart.Position.Y, behindPosition.Z)
-
-                -- 传送到玩家身后，确保人物保持直立
                 local direction = (playerRootPart.Position - behindPosition).Unit
                 localHumanoidRootPart.CFrame = CFrame.new(behindPosition, behindPosition + Vector3.new(direction.X, 0, direction.Z))
             end
         end
     })
-
     teleportThrowUI = gui
     return gui
 end
@@ -6250,22 +5456,18 @@ local function ToggleTeleportThrowUI()
         teleportThrowUI = nil
     end
 end
--- 秒杀功能：请求布娃娃后立即起身（每点一次执行一次）
+
 local function miaoShaAction()
     local ragdollRE = Events:FindFirstChild("Ragdoll")
     local unRagdollRE = Events:FindFirstChild("unRagdoll")
     local char = LocalPlayer.Character
     local hum = char and char:FindFirstChildOfClass("Humanoid")
-
     if not (ragdollRE and unRagdollRE and char and hum) then
         Message("Kill", "Remote hoặc nhân vật không dùng được", 2)
         return
     end
-
     ragdollRE:FireServer()
-
     task.spawn(function()
-        -- 等自己被布娃娃化（最多 1 秒）
         local t0 = tick()
         while tick() - t0 < 1 do
             if not char.Parent or not hum.Parent then return end
@@ -6276,7 +5478,6 @@ local function miaoShaAction()
             end
             task.wait(0.01)
         end
-
         if char.Parent and hum.Parent then
             unRagdollRE:FireServer(char)
             hum:ChangeState(Enum.HumanoidStateType.GettingUp)
@@ -6284,7 +5485,6 @@ local function miaoShaAction()
     end)
 end
 
--- 秒杀 UI：可拖动圆钮，由人物菜单的「秒杀」开关控制显示 / 隐藏
 local miaoShaUI = nil
 local miaoShaConns = {}
 local miaoShaMoved = false
@@ -6302,7 +5502,6 @@ end
 
 local function createMiaoShaUI()
     if miaoShaUI then return end
-
     local gui = Instance.new("ScreenGui")
     gui.Name = "MiaoShaUI"
     gui.ResetOnSpawn = false
@@ -6334,7 +5533,6 @@ local function createMiaoShaUI()
     stroke.Thickness = 2
     stroke.Parent = btn
 
-    -- 点击执行一次秒杀（拖动不算点击）
     table.insert(miaoShaConns, btn.MouseButton1Click:Connect(function()
         if miaoShaMoved then
             miaoShaMoved = false
@@ -6343,7 +5541,6 @@ local function createMiaoShaUI()
         miaoShaAction()
     end))
 
-    -- 电脑端 G 键，按一次执行一次
     table.insert(miaoShaConns, UserInputService.InputBegan:Connect(function(input, processed)
         if processed then return end
         if input.KeyCode == Enum.KeyCode.G then
@@ -6351,10 +5548,8 @@ local function createMiaoShaUI()
         end
     end))
 
-    -- 拖动逻辑
     local dragging = false
     local dragStart, startPos
-
     table.insert(miaoShaConns, btn.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch then
@@ -6362,7 +5557,6 @@ local function createMiaoShaUI()
             miaoShaMoved = false
             dragStart = input.Position
             startPos = btn.Position
-
             local conn
             conn = input.Changed:Connect(function()
                 if input.UserInputState == Enum.UserInputState.End then
@@ -6401,453 +5595,306 @@ local function ToggleMiaoShaUI()
     end
 end
 
--- 透视功能 (Highlight viền trắng, ruột đỏ nhạt + Name/DisplayName đỏ + Bảng chọn người chơi)
-local espSelectAll = true
-local espSelectedUsers = {} -- [UserId] = true/false
-local espSelectorGui = nil
-local refreshESPSelectorList = nil
-local espSelectorCollapsed = false
+-- ===================== HỆ THỐNG ESP =====================
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
 
-local function isPlayerSelectedForESP(player)
-    if not player or player == Players.LocalPlayer then
-        return false
+local espEnabled = false
+local panelVisible = false
+local espConnections = {}
+local playerInfos = {}
+local selectedPlayers = {} -- [UserId] = true/false
+local pinnedOrder = {}     -- [UserId] = số thứ tự ghim lên đầu
+local pinCounter = 0
+local espUI = nil
+
+local HP_BAR_WIDTH_SMALL = 20 -- Chiều dài thanh máu cho nhân vật nhỏ: 20px
+local HP_BAR_WIDTH_LARGE = 40 -- Chiều dài thanh máu cho nhân vật to: 40px
+local HP_BAR_HEIGHT = 5       -- Chiều dày thanh máu: 5px
+
+local function safeMessage(title, text, duration)
+    if typeof(Message) == "function" then
+        Message(title, text, duration)
+    else
+        print(string.format("[%s] %s", tostring(title), tostring(text)))
     end
-    if espSelectAll then
-        return true
-    end
-    return espSelectedUsers[player.UserId] == true
 end
 
-local function cleanupESPForPlayer(player)
-    if not player or not playerInfos[player.UserId] then return end
-
-    local info = playerInfos[player.UserId]
-    if info.billboardGui and info.billboardGui.Parent then
-        info.billboardGui:Destroy()
-    end
-
-    if info.highlight and info.highlight.Parent then
-        info.highlight:Destroy()
-    end
-
-    -- Dọn dẹp dự phòng nếu còn sót trên character
-    if info.character then
-        local oldHighlight = info.character:FindFirstChild("ESPHighlight")
-        if oldHighlight then
-            oldHighlight:Destroy()
+local function getESPGuiParent()
+    local parent = nil
+    pcall(function()
+        if gethui then
+            parent = gethui()
         end
-        for _, part in pairs(info.character:GetChildren()) do
-            if part:IsA("BasePart") then
-                for _, child in pairs(part:GetChildren()) do
-                    if child.Name == "ESPSurface" then
-                        child:Destroy()
-                    end
-                end
+    end)
+    if not parent then
+        pcall(function()
+            if CoreGui and CoreGui.Parent then
+                parent = CoreGui
+            end
+        end)
+    end
+    if not parent and Players.LocalPlayer then
+        parent = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui") or Players.LocalPlayer:WaitForChild("PlayerGui", 5)
+    end
+    return parent
+end
+
+local function getDynamicHPBarWidth(char)
+    if not char then
+        return HP_BAR_WIDTH_SMALL
+    end
+
+    local isLarge = false
+    local ok, extents = pcall(function()
+        return char:GetExtentsSize()
+    end)
+
+    if ok and extents then
+        -- Nhân vật Roblox R6/R15 mặc định cao ~5-6 studs, rộng ~4 studs.
+        -- Nếu nhân vật lớn hơn mức chuẩn (ví dụ cao > 8 studs hoặc rộng > 6 studs) -> dùng 40px
+        if extents.Y > 8 or extents.X > 6 or extents.Z > 6 then
+            isLarge = true
+        end
+    else
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp and hrp:IsA("BasePart") then
+            if hrp.Size.Y > 3 or hrp.Size.X > 3 then
+                isLarge = true
             end
         end
     end
 
-    playerInfos[player.UserId] = nil
+    return isLarge and HP_BAR_WIDTH_LARGE or HP_BAR_WIDTH_SMALL
+end
+
+local function getDisplayHealth(humanoid)
+    if not humanoid then return 0, 0 end
+    local maxHp = humanoid.MaxHealth > 0 and humanoid.MaxHealth or 100
+    local ratio = math.clamp(humanoid.Health / maxHp, 0, 1)
+    return math.floor(ratio * 100 + 0.5), ratio
+end
+
+local function clearCharacterESPArtifacts(char)
+    if not char then return end
+    local highlight = char:FindFirstChild("ESPSelectHighlight")
+    if highlight then
+        highlight:Destroy()
+    end
+    for _, desc in ipairs(char:GetDescendants()) do
+        if desc.Name == "ESPSurface" or desc.Name == "ESPNameTag" then
+            desc:Destroy()
+        end
+    end
 end
 
 local function createESPForPlayer(player)
     if not player or player == Players.LocalPlayer then return end
-    if not isPlayerSelectedForESP(player) then
-        cleanupESPForPlayer(player)
-        return
-    end
+    if not espEnabled or not selectedPlayers[player.UserId] then return end
 
-    local character = player.Character
-    if not character then return end
+    local char = player.Character
+    if not char then return end
 
-    -- 已创建过且角色未变，直接跳过（避免重复叠加）
+    local head = char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
+    local humanoid = char:FindFirstChildOfClass("Humanoid")
+    if not head or not humanoid then return end
+
     local oldInfo = playerInfos[player.UserId]
-    if oldInfo and oldInfo.character == character
+    if oldInfo and oldInfo.character == char
         and oldInfo.billboardGui and oldInfo.billboardGui.Parent
         and oldInfo.highlight and oldInfo.highlight.Parent then
         return
     end
 
-    -- 角色刚生成或刚死亡时 Head 可能尚未复制到客户端，交给 updateESP 下一帧重试
-    local head = character:FindFirstChild("Head")
-    if not head then return end
+    if oldInfo then
+        if oldInfo.billboardGui and oldInfo.billboardGui.Parent then
+            oldInfo.billboardGui:Destroy()
+        end
+        if oldInfo.highlight and oldInfo.highlight.Parent then
+            oldInfo.highlight:Destroy()
+        end
+        clearCharacterESPArtifacts(oldInfo.character)
+    end
+    clearCharacterESPArtifacts(char)
 
-    -- Dọn bản cũ nếu có trước khi tạo mới
-    cleanupESPForPlayer(player)
-
-    -- Tạo Highlight: viền trắng xung quanh, bên trong tô màu đỏ nhạt
     local highlight = Instance.new("Highlight")
-    highlight.Name = "ESPHighlight"
-    highlight.Adornee = character
-    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    highlight.FillColor = Color3.fromRGB(255, 110, 110) -- Đỏ nhạt bên trong
-    highlight.FillTransparency = 0.55
-    highlight.OutlineColor = Color3.fromRGB(255, 255, 255) -- Viền trắng xung quanh
+    highlight.Name = "ESPSelectHighlight"
+    highlight.Adornee = char
+    highlight.FillColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.72
+    highlight.OutlineColor = Color3.fromRGB(255, 0, 0)
     highlight.OutlineTransparency = 0
-    highlight.Parent = character
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = char
 
-    -- 创建名称标签 (Name và DisplayName đều tô màu đỏ)
+    local initialBarWidth = getDynamicHPBarWidth(char)
+    local textWidthPx = 36
+    local containerWidth = initialBarWidth + 6 + textWidthPx
+
     local billboardGui = Instance.new("BillboardGui")
     billboardGui.Name = "ESPNameTag"
     billboardGui.Parent = head
     billboardGui.Adornee = head
-    billboardGui.Size = UDim2.new(0, 200, 0, 38)
-    billboardGui.StudsOffset = Vector3.new(0, 3, 0)
+    billboardGui.Size = UDim2.new(0, 180, 0, 54)
+    billboardGui.StudsOffset = Vector3.new(0, 3.2, 0)
     billboardGui.AlwaysOnTop = true
 
     local nameLabel = Instance.new("TextLabel")
     nameLabel.Parent = billboardGui
     nameLabel.BackgroundTransparency = 1
-    nameLabel.Size = UDim2.new(1, 0, 0, 19)
+    nameLabel.Position = UDim2.new(0, 0, 0, 0)
+    nameLabel.Size = UDim2.new(1, 0, 0, 17)
     nameLabel.Font = Enum.Font.SourceSansBold
     nameLabel.Text = player.Name
-    nameLabel.TextColor3 = Color3.fromRGB(255, 60, 60) -- Màu đỏ
-    nameLabel.TextStrokeTransparency = 0.4
+    nameLabel.TextColor3 = Color3.new(1, 0, 0)
     nameLabel.TextSize = 14
     nameLabel.TextXAlignment = Enum.TextXAlignment.Center
 
     local displayNameLabel = Instance.new("TextLabel")
     displayNameLabel.Parent = billboardGui
     displayNameLabel.BackgroundTransparency = 1
-    displayNameLabel.Position = UDim2.new(0, 0, 0, 19)
-    displayNameLabel.Size = UDim2.new(1, 0, 0, 19)
-    displayNameLabel.Font = Enum.Font.SourceSansBold
+    displayNameLabel.Position = UDim2.new(0, 0, 0, 16)
+    displayNameLabel.Size = UDim2.new(1, 0, 0, 15)
+    displayNameLabel.Font = Enum.Font.SourceSans
     displayNameLabel.Text = player.DisplayName
-    displayNameLabel.TextColor3 = Color3.fromRGB(255, 60, 60) -- Màu đỏ
-    displayNameLabel.TextStrokeTransparency = 0.4
+    displayNameLabel.TextColor3 = Color3.new(1, 1, 1)
     displayNameLabel.TextSize = 12
     displayNameLabel.TextXAlignment = Enum.TextXAlignment.Center
 
+    local hpContainer = Instance.new("Frame")
+    hpContainer.Name = "HPContainer"
+    hpContainer.Parent = billboardGui
+    hpContainer.BackgroundTransparency = 1
+    hpContainer.AnchorPoint = Vector2.new(0.5, 0)
+    hpContainer.Position = UDim2.new(0.5, 0, 0, 34)
+    hpContainer.Size = UDim2.new(0, containerWidth, 0, 14)
+
+    local hpBarFrame = Instance.new("Frame")
+    hpBarFrame.Name = "HPBarFrame"
+    hpBarFrame.Parent = hpContainer
+    hpBarFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    hpBarFrame.BackgroundTransparency = 0.25
+    hpBarFrame.AnchorPoint = Vector2.new(0, 0.5)
+    hpBarFrame.Position = UDim2.new(0, 0, 0.5, 0)
+    hpBarFrame.Size = UDim2.new(0, initialBarWidth, 0, HP_BAR_HEIGHT)
+    hpBarFrame.BorderSizePixel = 0
+
+    local hpBarCorner = Instance.new("UICorner")
+    hpBarCorner.CornerRadius = UDim.new(0, 2)
+    hpBarCorner.Parent = hpBarFrame
+
+    local hpStroke = Instance.new("UIStroke")
+    hpStroke.Parent = hpBarFrame
+    hpStroke.Color = Color3.fromRGB(255, 0, 0)
+    hpStroke.Thickness = 1.1
+    hpStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+    local hpFill = Instance.new("Frame")
+    hpFill.Name = "HPFill"
+    hpFill.Parent = hpBarFrame
+    hpFill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    hpFill.BorderSizePixel = 0
+    hpFill.Size = UDim2.new(1, 0, 1, 0)
+
+    local hpFillCorner = Instance.new("UICorner")
+    hpFillCorner.CornerRadius = UDim.new(0, 2)
+    hpFillCorner.Parent = hpFill
+
+    local hpTextLabel = Instance.new("TextLabel")
+    hpTextLabel.Name = "HPText"
+    hpTextLabel.Parent = hpContainer
+    hpTextLabel.BackgroundTransparency = 1
+    hpTextLabel.Position = UDim2.new(0, initialBarWidth + 6, 0, 0)
+    hpTextLabel.Size = UDim2.new(0, textWidthPx, 1, 0)
+    hpTextLabel.Font = Enum.Font.SourceSansBold
+    hpTextLabel.Text = "100"
+    hpTextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    hpTextLabel.TextSize = 12
+    hpTextLabel.TextXAlignment = Enum.TextXAlignment.Left
+
     playerInfos[player.UserId] = {
-        character = character,
+        character = char,
         billboardGui = billboardGui,
-        highlight = highlight
+        highlight = highlight,
+        hpContainer = hpContainer,
+        hpBarFrame = hpBarFrame,
+        hpFill = hpFill,
+        hpTextLabel = hpTextLabel,
     }
 end
 
-local function applyESPSelectionNow()
-    if not espEnabled then return end
-    for _, player in pairs(Players:GetPlayers()) do
-        if player ~= Players.LocalPlayer then
-            if isPlayerSelectedForESP(player) then
-                createESPForPlayer(player)
-            else
-                cleanupESPForPlayer(player)
-            end
+local function cleanupESPForPlayer(player)
+    if not player then return end
+    local info = playerInfos[player.UserId]
+    if not info then
+        if player.Character then
+            clearCharacterESPArtifacts(player.Character)
         end
+        return
+    end
+    if info.billboardGui and info.billboardGui.Parent then
+        info.billboardGui:Destroy()
+    end
+    if info.highlight and info.highlight.Parent then
+        info.highlight:Destroy()
+    end
+    clearCharacterESPArtifacts(info.character)
+    playerInfos[player.UserId] = nil
+end
+
+local function syncPlayerHealthVisual(player, info)
+    if not player or not info or not info.character then return end
+    local humanoid = info.character:FindFirstChildOfClass("Humanoid")
+    if not humanoid then return end
+
+    local hp100, ratio = getDisplayHealth(humanoid)
+    local barWidthPx = getDynamicHPBarWidth(info.character)
+    local textWidthPx = 36
+
+    if info.hpBarFrame then
+        info.hpBarFrame.Size = UDim2.new(0, barWidthPx, 0, HP_BAR_HEIGHT)
+    end
+    if info.hpFill then
+        info.hpFill.Size = UDim2.new(ratio, 0, 1, 0)
+    end
+    if info.hpTextLabel then
+        info.hpTextLabel.Position = UDim2.new(0, barWidthPx + 6, 0, 0)
+        info.hpTextLabel.Size = UDim2.new(0, textWidthPx, 1, 0)
+        info.hpTextLabel.Text = tostring(hp100)
+    end
+    if info.hpContainer then
+        info.hpContainer.Size = UDim2.new(0, barWidthPx + 6 + textWidthPx, 0, 14)
+    end
+    if info.billboardGui then
+        info.billboardGui.Size = UDim2.new(0, 180, 0, 54)
     end
 end
 
-local function destroyESPSelectorUI()
-    if espSelectorGui and espSelectorGui.Parent then
-        espSelectorGui:Destroy()
-    end
-    espSelectorGui = nil
-    refreshESPSelectorList = nil
-end
-
-local function createESPSelectorUI()
-    destroyESPSelectorUI()
-
-    local old = CoreGui:FindFirstChild("ESPPlayerSelectorGui")
-    if old then old:Destroy() end
-
-    local screenGui = Instance.new("ScreenGui")
-    screenGui.Name = "ESPPlayerSelectorGui"
-    screenGui.ResetOnSpawn = false
-    screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    screenGui.Parent = CoreGui
-    espSelectorGui = screenGui
-
-    local ROW_HEIGHT = 24
-    local MAX_VISIBLE_ROWS = 4 -- Khi có 4 người chơi trở lên (tổng >= 5 dòng gồm All) sẽ bật thanh cuộn
-    local HEADER_HEIGHT = 26
-    local PADDING = 6
-    local listMaxHeight = ROW_HEIGHT * MAX_VISIBLE_ROWS
-    local expandedHeight = HEADER_HEIGHT + listMaxHeight + PADDING * 2
-    local collapsedHeight = HEADER_HEIGHT + 4
-
-    local darkBgColor = Color3.fromRGB(32, 30, 30)
-    local borderColor = Color3.fromRGB(95, 90, 90)
-    local dividerColor = Color3.fromRGB(115, 110, 110)
-    local textLightColor = Color3.fromRGB(232, 232, 238)
-    local subTextColor = Color3.fromRGB(185, 185, 192)
-
-    local mainFrame = Instance.new("Frame")
-    mainFrame.Name = "ESPSelectorFrame"
-    mainFrame.Size = UDim2.new(0, 215, 0, espSelectorCollapsed and collapsedHeight or expandedHeight)
-    mainFrame.Position = UDim2.new(0, 20, 0.5, -80)
-    mainFrame.BackgroundColor3 = darkBgColor
-    mainFrame.BackgroundTransparency = 0.25
-    mainFrame.BorderSizePixel = 0
-    mainFrame.ClipsDescendants = true
-    mainFrame.Parent = screenGui
-
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 8)
-    corner.Parent = mainFrame
-
-    local stroke = Instance.new("UIStroke")
-    stroke.Color = borderColor
-    stroke.Transparency = 0.35
-    stroke.Thickness = 1
-    stroke.Parent = mainFrame
-
-    -- Thanh tiêu đề (kéo để di chuyển bảng)
-    local headerBar = Instance.new("Frame")
-    headerBar.Name = "HeaderBar"
-    headerBar.Size = UDim2.new(1, -12, 0, HEADER_HEIGHT)
-    headerBar.Position = UDim2.new(0, 6, 0, 2)
-    headerBar.BackgroundTransparency = 1
-    headerBar.Parent = mainFrame
-
-    local titleLabel = Instance.new("TextLabel")
-    titleLabel.Size = UDim2.new(1, -24, 1, -1)
-    titleLabel.Position = UDim2.new(0, 0, 0, 0)
-    titleLabel.BackgroundTransparency = 1
-    titleLabel.Text = "ESP - Chọn Người Chơi"
-    titleLabel.Font = Enum.Font.SourceSansBold
-    titleLabel.TextSize = 13
-    titleLabel.TextColor3 = textLightColor
-    titleLabel.TextXAlignment = Enum.TextXAlignment.Left
-    titleLabel.Parent = headerBar
-
-    -- Nút thu gọn / mở rộng bằng dấu gạch "-"
-    local collapseBtn = Instance.new("TextButton")
-    collapseBtn.Name = "CollapseButton"
-    collapseBtn.Size = UDim2.new(0, 20, 0, 20)
-    collapseBtn.Position = UDim2.new(1, -20, 0.5, -10)
-    collapseBtn.BackgroundColor3 = Color3.fromRGB(50, 48, 48)
-    collapseBtn.BackgroundTransparency = 0.45
-    collapseBtn.BorderSizePixel = 0
-    collapseBtn.Text = espSelectorCollapsed and "+" or "-"
-    collapseBtn.Font = Enum.Font.SourceSansBold
-    collapseBtn.TextSize = 16
-    collapseBtn.TextColor3 = textLightColor
-    collapseBtn.ZIndex = 3
-    collapseBtn.Parent = headerBar
-
-    local collapseCorner = Instance.new("UICorner")
-    collapseCorner.CornerRadius = UDim.new(0, 4)
-    collapseCorner.Parent = collapseBtn
-
-    local headerDivider = Instance.new("Frame")
-    headerDivider.Size = UDim2.new(1, 0, 0, 1)
-    headerDivider.Position = UDim2.new(0, 0, 1, -1)
-    headerDivider.BackgroundColor3 = dividerColor
-    headerDivider.BackgroundTransparency = 0.45
-    headerDivider.BorderSizePixel = 0
-    headerDivider.Parent = headerBar
-
-    -- Kéo di chuyển bảng
-    do
-        local dragging, dragInput, dragStart, startPos
-        headerBar.InputBegan:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                dragging = true
-                dragStart = input.Position
-                startPos = mainFrame.Position
-                input.Changed:Connect(function()
-                    if input.UserInputState == Enum.UserInputState.End then
-                        dragging = false
-                    end
-                end)
-            end
-        end)
-        headerBar.InputChanged:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-                dragInput = input
-            end
-        end)
-        UserInputService.InputChanged:Connect(function(input)
-            if dragging and input == dragInput then
-                local delta = input.Position - dragStart
-                mainFrame.Position = UDim2.new(
-                    startPos.X.Scale,
-                    startPos.X.Offset + delta.X,
-                    startPos.Y.Scale,
-                    startPos.Y.Offset + delta.Y
-                )
-            end
-        end)
-    end
-
-    -- Khung danh sách có thanh cuộn
-    local scrollFrame = Instance.new("ScrollingFrame")
-    scrollFrame.Name = "PlayerListScroll"
-    scrollFrame.Size = UDim2.new(1, -10, 0, listMaxHeight)
-    scrollFrame.Position = UDim2.new(0, 5, 0, HEADER_HEIGHT + 4)
-    scrollFrame.BackgroundTransparency = 1
-    scrollFrame.BorderSizePixel = 0
-    scrollFrame.ScrollBarThickness = 4
-    scrollFrame.ScrollBarImageColor3 = Color3.fromRGB(150, 150, 158)
-    scrollFrame.ScrollingEnabled = false
-    scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-    scrollFrame.Visible = not espSelectorCollapsed
-    scrollFrame.Parent = mainFrame
-
-    collapseBtn.MouseButton1Click:Connect(function()
-        espSelectorCollapsed = not espSelectorCollapsed
-        scrollFrame.Visible = not espSelectorCollapsed
-        headerDivider.Visible = not espSelectorCollapsed
-        collapseBtn.Text = espSelectorCollapsed and "+" or "-"
-        mainFrame.Size = UDim2.new(0, 215, 0, espSelectorCollapsed and collapsedHeight or expandedHeight)
-    end)
-
-    headerDivider.Visible = not espSelectorCollapsed
-
-    local listLayout = Instance.new("UIListLayout")
-    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    listLayout.Padding = UDim.new(0, 0)
-    listLayout.Parent = scrollFrame
-
-    local function createOptionRow(order, labelText, subText, isChecked, onClick)
-        local rowBtn = Instance.new("TextButton")
-        rowBtn.Size = UDim2.new(1, -4, 0, ROW_HEIGHT)
-        rowBtn.LayoutOrder = order
-        rowBtn.BackgroundColor3 = Color3.fromRGB(50, 48, 48)
-        rowBtn.BackgroundTransparency = isChecked and 0.45 or 0.85
-        rowBtn.BorderSizePixel = 0
-        rowBtn.Text = ""
-        rowBtn.AutoButtonColor = false
-        rowBtn.Parent = scrollFrame
-
-        -- Ô checkbox
-        local checkBox = Instance.new("Frame")
-        checkBox.Size = UDim2.new(0, 14, 0, 14)
-        checkBox.Position = UDim2.new(0, 6, 0.5, -7)
-        checkBox.BackgroundColor3 = isChecked and Color3.fromRGB(220, 70, 70) or Color3.fromRGB(45, 43, 43)
-        checkBox.BorderSizePixel = 0
-        checkBox.Parent = rowBtn
-
-        local cbCorner = Instance.new("UICorner")
-        cbCorner.CornerRadius = UDim.new(0, 3)
-        cbCorner.Parent = checkBox
-
-        local cbStroke = Instance.new("UIStroke")
-        cbStroke.Color = isChecked and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(130, 130, 135)
-        cbStroke.Thickness = 1
-        cbStroke.Parent = checkBox
-
-        local checkMark = Instance.new("TextLabel")
-        checkMark.Size = UDim2.new(1, 0, 1, 0)
-        checkMark.BackgroundTransparency = 1
-        checkMark.Text = isChecked and "✓" or ""
-        checkMark.Font = Enum.Font.SourceSansBold
-        checkMark.TextSize = 12
-        checkMark.TextColor3 = Color3.fromRGB(255, 255, 255)
-        checkMark.Parent = checkBox
-
-        local nameLbl = Instance.new("TextLabel")
-        nameLbl.Size = UDim2.new(1, -30, 1, -1)
-        nameLbl.Position = UDim2.new(0, 26, 0, 0)
-        nameLbl.BackgroundTransparency = 1
-        nameLbl.Text = subText and (labelText .. " (" .. subText .. ")") or labelText
-        nameLbl.Font = isChecked and Enum.Font.SourceSansBold or Enum.Font.SourceSans
-        nameLbl.TextSize = 12
-        nameLbl.TextColor3 = isChecked and textLightColor or subTextColor
-        nameLbl.TextXAlignment = Enum.TextXAlignment.Left
-        nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
-        nameLbl.Parent = rowBtn
-
-        local divider = Instance.new("Frame")
-        divider.Size = UDim2.new(1, 0, 0, 1)
-        divider.Position = UDim2.new(0, 0, 1, -1)
-        divider.BackgroundColor3 = dividerColor
-        divider.BackgroundTransparency = 0.6
-        divider.BorderSizePixel = 0
-        divider.Parent = rowBtn
-
-        rowBtn.MouseButton1Click:Connect(onClick)
-    end
-
-    refreshESPSelectorList = function()
-        if not scrollFrame or not scrollFrame.Parent then return end
-
-        for _, child in ipairs(scrollFrame:GetChildren()) do
-            if child:IsA("TextButton") then
-                child:Destroy()
-            end
+local function hasAnySelectedPlayer()
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= Players.LocalPlayer and selectedPlayers[p.UserId] == true then
+            return true
         end
-
-        local otherPlayers = {}
-        for _, plr in ipairs(Players:GetPlayers()) do
-            if plr ~= Players.LocalPlayer then
-                table.insert(otherPlayers, plr)
-            end
-        end
-        table.sort(otherPlayers, function(a, b)
-            return a.Name:lower() < b.Name:lower()
-        end)
-
-        -- Dòng 1: Chọn "All"
-        createOptionRow(1, "All (Tất cả người chơi)", nil, espSelectAll, function()
-            espSelectAll = not espSelectAll
-            if espSelectAll then
-                for _, plr in ipairs(otherPlayers) do
-                    espSelectedUsers[plr.UserId] = true
-                end
-            else
-                espSelectedUsers = {}
-            end
-            refreshESPSelectorList()
-            applyESPSelectionNow()
-        end)
-
-        -- Các dòng người chơi
-        for i, plr in ipairs(otherPlayers) do
-            local checked = espSelectAll or (espSelectedUsers[plr.UserId] == true)
-            createOptionRow(i + 1, plr.DisplayName, plr.Name, checked, function()
-                if espSelectAll then
-                    -- Đang bật All mà bấm bỏ chọn 1 người -> chuyển sang chọn từng người và bỏ người vừa bấm
-                    espSelectAll = false
-                    espSelectedUsers = {}
-                    for _, p in ipairs(otherPlayers) do
-                        if p.UserId ~= plr.UserId then
-                            espSelectedUsers[p.UserId] = true
-                        end
-                    end
-                else
-                    espSelectedUsers[plr.UserId] = not espSelectedUsers[plr.UserId]
-                    -- Nếu tất cả người chơi đều đã được tích -> tự động bật lại All
-                    local allChecked = (#otherPlayers > 0)
-                    for _, p in ipairs(otherPlayers) do
-                        if not espSelectedUsers[p.UserId] then
-                            allChecked = false
-                            break
-                        end
-                    end
-                    if allChecked then
-                        espSelectAll = true
-                    end
-                end
-                refreshESPSelectorList()
-                applyESPSelectionNow()
-            end)
-        end
-
-        -- Khi có 4 người chơi trở lên (tức >= 4 player + 1 dòng All = 5 dòng), kích hoạt thanh cuộn
-        local playerCount = #otherPlayers
-        local totalRows = playerCount + 1
-        scrollFrame.CanvasSize = UDim2.new(0, 0, 0, totalRows * ROW_HEIGHT)
-        scrollFrame.ScrollingEnabled = (playerCount >= 4)
     end
-
-    refreshESPSelectorList()
+    return false
 end
 
 local function updateESP()
     if not espEnabled then return end
-
-    -- 更新现有玩家
-    for _, player in pairs(Players:GetPlayers()) do
+    for _, player in ipairs(Players:GetPlayers()) do
         if player ~= Players.LocalPlayer then
-            if isPlayerSelectedForESP(player) and player.Character and player.Character:FindFirstChild("Head") then
-                local oldInfo = playerInfos[player.UserId]
-                if not oldInfo or oldInfo.character ~= player.Character
-                    or not oldInfo.highlight or not oldInfo.highlight.Parent
-                    or not oldInfo.billboardGui or not oldInfo.billboardGui.Parent then
+            local isSelected = selectedPlayers[player.UserId] == true
+            local char = player.Character
+            local hasAnchorPart = char and (char:FindFirstChild("Head") ~= nil or char:FindFirstChild("HumanoidRootPart") ~= nil)
+            if isSelected and hasAnchorPart then
+                if not playerInfos[player.UserId] or playerInfos[player.UserId].character ~= char then
                     createESPForPlayer(player)
+                end
+                local info = playerInfos[player.UserId]
+                if info then
+                    syncPlayerHealthVisual(player, info)
                 end
             else
                 cleanupESPForPlayer(player)
@@ -6856,102 +5903,555 @@ local function updateESP()
     end
 end
 
-local function startESP()
-    -- 清理旧连接
-    for _, connection in pairs(espConnections) do
-        connection:Disconnect()
-    end
-    espConnections = {}
+local function makeDraggable(dragHandle, targetFrame, onClickCallback)
+    local dragging = false
+    local moved = false
+    local dragInput = nil
+    local dragStart = nil
+    local startPos = nil
 
-    -- Hiển thị bảng chọn người chơi
-    createESPSelectorUI()
+    dragHandle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            moved = false
+            dragInput = input
+            dragStart = input.Position
+            startPos = targetFrame.Position
 
-    -- 初始创建所有已选玩家的ESP
-    for _, player in pairs(Players:GetPlayers()) do
-        if player ~= Players.LocalPlayer and isPlayerSelectedForESP(player) then
-            createESPForPlayer(player)
-        end
-    end
-
-    -- 监听玩家加入
-    table.insert(espConnections, Players.PlayerAdded:Connect(function(player)
-        if player ~= Players.LocalPlayer then
-            if espSelectAll then
-                espSelectedUsers[player.UserId] = true
-            end
-            if refreshESPSelectorList then
-                refreshESPSelectorList()
-            end
-            player.CharacterAdded:Connect(function()
-                if isPlayerSelectedForESP(player) then
-                    createESPForPlayer(player)
+            local conn
+            conn = input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    conn:Disconnect()
+                    local wasMoved = moved
+                    dragging = false
+                    dragInput = nil
+                    if not wasMoved and typeof(onClickCallback) == "function" then
+                        onClickCallback()
+                    end
                 end
             end)
         end
-    end))
+    end)
 
-    -- 监听玩家离开
-    table.insert(espConnections, Players.PlayerRemoving:Connect(function(player)
-        cleanupESPForPlayer(player)
-        espSelectedUsers[player.UserId] = nil
-        if refreshESPSelectorList then
-            refreshESPSelectorList()
+    dragHandle.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
         end
-    end))
+    end)
 
-    -- 监听角色重生
-    table.insert(espConnections, Players.LocalPlayer.CharacterAdded:Connect(function()
-        -- 本地玩家重生时重新创建所有已选ESP
-        for _, player in pairs(Players:GetPlayers()) do
-            if player ~= Players.LocalPlayer then
-                cleanupESPForPlayer(player)
-                if isPlayerSelectedForESP(player) then
-                    createESPForPlayer(player)
-                end
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging and dragStart and startPos then
+            local delta = input.Position - dragStart
+            if delta.Magnitude > 4 then
+                moved = true
             end
+            targetFrame.Position = UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
         end
-    end))
-
-    -- 每帧更新
-    table.insert(espConnections, game:GetService("RunService").RenderStepped:Connect(updateESP))
-
-    print("ESP đã bật")
+    end)
 end
 
-local function stopESP()
-    -- 清理所有连接
-    for _, connection in pairs(espConnections) do
+local refreshPlayerListUI
+local startESPLoop
+local stopESPLoop
+
+local function getTargetPlayersSorted()
+    local list = {}
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= Players.LocalPlayer then
+            table.insert(list, p)
+        end
+    end
+
+    -- Người chơi được tích chọn trong ô vuông sẽ được ghim lên đầu bảng
+    table.sort(list, function(a, b)
+        local selA = selectedPlayers[a.UserId] == true
+        local selB = selectedPlayers[b.UserId] == true
+        if selA ~= selB then
+            return selA
+        end
+        if selA and selB then
+            local orderA = pinnedOrder[a.UserId] or math.huge
+            local orderB = pinnedOrder[b.UserId] or math.huge
+            if orderA ~= orderB then
+                return orderA < orderB
+            end
+        end
+        return string.lower(a.Name) < string.lower(b.Name)
+    end)
+    return list
+end
+
+local function createESPPanel()
+    if espUI and espUI.Parent then
+        espUI.Enabled = panelVisible
+        if refreshPlayerListUI then
+            refreshPlayerListUI()
+        end
+        return
+    end
+
+    local parentGui = getESPGuiParent()
+    if not parentGui then return end
+
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "ESPControlGui"
+    screenGui.ResetOnSpawn = false
+    screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    screenGui.Enabled = panelVisible
+    screenGui.Parent = parentGui
+    espUI = screenGui
+
+    local isMinimized = false
+    local expandedWidth = 264
+    local expandedHeight = 206
+    local collapsedWidth = 88
+    local collapsedHeight = 38
+
+    -- Bảng ESP mở rộng
+    local mainFrame = Instance.new("Frame")
+    mainFrame.Name = "ESPPanel"
+    mainFrame.Parent = screenGui
+    mainFrame.AnchorPoint = Vector2.new(1, 0)
+    mainFrame.Position = UDim2.new(1, -20, 0.24, 0)
+    mainFrame.Size = UDim2.new(0, expandedWidth, 0, expandedHeight)
+    mainFrame.BackgroundColor3 = Color3.fromRGB(36, 36, 38)
+    mainFrame.BackgroundTransparency = 0.08
+    mainFrame.BorderSizePixel = 0
+    mainFrame.Active = true
+
+    local panelCorner = Instance.new("UICorner")
+    panelCorner.CornerRadius = UDim.new(0, 12)
+    panelCorner.Parent = mainFrame
+
+    local panelStroke = Instance.new("UIStroke")
+    panelStroke.Color = Color3.fromRGB(115, 115, 120)
+    panelStroke.Transparency = 0.55
+    panelStroke.Thickness = 1.2
+    panelStroke.Parent = mainFrame
+
+    local header = Instance.new("Frame")
+    header.Name = "Header"
+    header.Parent = mainFrame
+    header.BackgroundTransparency = 1
+    header.Size = UDim2.new(1, 0, 0, 36)
+    header.Active = true
+
+    local titleLabel = Instance.new("TextLabel")
+    titleLabel.Name = "Title"
+    titleLabel.Parent = header
+    titleLabel.BackgroundTransparency = 1
+    titleLabel.Position = UDim2.new(0, 12, 0, 0)
+    titleLabel.Size = UDim2.new(1, -44, 1, 0)
+    titleLabel.Font = Enum.Font.GothamBold
+    titleLabel.Text = "ESP - Chọn Người Chơi"
+    titleLabel.TextColor3 = Color3.fromRGB(245, 245, 248)
+    titleLabel.TextSize = 13
+    titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+    titleLabel.TextTruncate = Enum.TextTruncate.AtEnd
+
+    local minimizeBtn = Instance.new("TextButton")
+    minimizeBtn.Name = "MinimizeBtn"
+    minimizeBtn.Parent = header
+    minimizeBtn.AnchorPoint = Vector2.new(1, 0.5)
+    minimizeBtn.Position = UDim2.new(1, -8, 0.5, 0)
+    minimizeBtn.Size = UDim2.new(0, 24, 0, 24)
+    minimizeBtn.BackgroundTransparency = 1
+    minimizeBtn.Font = Enum.Font.GothamBold
+    minimizeBtn.Text = "-"
+    minimizeBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
+    minimizeBtn.TextSize = 16
+    minimizeBtn.BorderSizePixel = 0
+
+    local headerDivider = Instance.new("Frame")
+    headerDivider.Name = "HeaderDivider"
+    headerDivider.Parent = mainFrame
+    headerDivider.BackgroundColor3 = Color3.fromRGB(120, 120, 126)
+    headerDivider.BackgroundTransparency = 0.65
+    headerDivider.BorderSizePixel = 0
+    headerDivider.Position = UDim2.new(0, 10, 0, 36)
+    headerDivider.Size = UDim2.new(1, -20, 0, 1)
+
+    local allRow = Instance.new("Frame")
+    allRow.Name = "AllRow"
+    allRow.Parent = mainFrame
+    allRow.BackgroundTransparency = 1
+    allRow.Position = UDim2.new(0, 10, 0, 38)
+    allRow.Size = UDim2.new(1, -20, 0, 38)
+    allRow.BorderSizePixel = 0
+
+    local allCheckBox = Instance.new("TextButton")
+    allCheckBox.Name = "AllCheck"
+    allCheckBox.Parent = allRow
+    allCheckBox.AnchorPoint = Vector2.new(0, 0.5)
+    allCheckBox.Position = UDim2.new(0, 4, 0.5, 0)
+    allCheckBox.Size = UDim2.new(0, 20, 0, 20)
+    allCheckBox.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+    allCheckBox.BackgroundTransparency = 0.35
+    allCheckBox.Font = Enum.Font.GothamBold
+    allCheckBox.Text = ""
+    allCheckBox.TextColor3 = Color3.fromRGB(255, 90, 90)
+    allCheckBox.TextSize = 13
+    allCheckBox.BorderSizePixel = 0
+
+    local allCheckCorner = Instance.new("UICorner")
+    allCheckCorner.CornerRadius = UDim.new(0, 6)
+    allCheckCorner.Parent = allCheckBox
+
+    local allCheckStroke = Instance.new("UIStroke")
+    allCheckStroke.Color = Color3.fromRGB(150, 150, 156)
+    allCheckStroke.Transparency = 0.35
+    allCheckStroke.Thickness = 1.2
+    allCheckStroke.Parent = allCheckBox
+
+    local allLabel = Instance.new("TextButton")
+    allLabel.Name = "AllLabel"
+    allLabel.Parent = allRow
+    allLabel.BackgroundTransparency = 1
+    allLabel.Position = UDim2.new(0, 32, 0, 0)
+    allLabel.Size = UDim2.new(1, -34, 1, 0)
+    allLabel.Font = Enum.Font.Gotham
+    allLabel.Text = "All (Tất cả người chơi)"
+    allLabel.TextColor3 = Color3.fromRGB(225, 225, 230)
+    allLabel.TextSize = 13
+    allLabel.TextXAlignment = Enum.TextXAlignment.Left
+    allLabel.TextTruncate = Enum.TextTruncate.AtEnd
+
+    local allDivider = Instance.new("Frame")
+    allDivider.Name = "AllDivider"
+    allDivider.Parent = mainFrame
+    allDivider.BackgroundColor3 = Color3.fromRGB(120, 120, 126)
+    allDivider.BackgroundTransparency = 0.65
+    allDivider.BorderSizePixel = 0
+    allDivider.Position = UDim2.new(0, 10, 0, 76)
+    allDivider.Size = UDim2.new(1, -20, 0, 1)
+
+    local scrollFrame = Instance.new("ScrollingFrame")
+    scrollFrame.Name = "PlayerScroll"
+    scrollFrame.Parent = mainFrame
+    scrollFrame.BackgroundTransparency = 1
+    scrollFrame.Position = UDim2.new(0, 10, 0, 78)
+    scrollFrame.Size = UDim2.new(1, -14, 1, -86)
+    scrollFrame.BorderSizePixel = 0
+    scrollFrame.ScrollBarThickness = 4
+    scrollFrame.ScrollBarImageColor3 = Color3.fromRGB(155, 155, 162)
+    scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+    scrollFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+
+    local listLayout = Instance.new("UIListLayout")
+    listLayout.Parent = scrollFrame
+    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    listLayout.Padding = UDim.new(0, 0)
+
+    local rowHeight = 38
+    local maxVisibleRows = 3
+
+    -- Bảng thu gọn
+    local miniFrame = Instance.new("Frame")
+    miniFrame.Name = "MiniESPPanel"
+    miniFrame.Parent = screenGui
+    miniFrame.Visible = false
+    miniFrame.AnchorPoint = Vector2.new(1, 0)
+    miniFrame.Position = mainFrame.Position
+    miniFrame.Size = UDim2.new(0, collapsedWidth, 0, collapsedHeight)
+    miniFrame.BackgroundColor3 = Color3.fromRGB(64, 66, 70)
+    miniFrame.BackgroundTransparency = 0.04
+    miniFrame.BorderSizePixel = 0
+    miniFrame.Active = true
+
+    local miniCorner = Instance.new("UICorner")
+    miniCorner.CornerRadius = UDim.new(0, 10)
+    miniCorner.Parent = miniFrame
+
+    local miniStroke = Instance.new("UIStroke")
+    miniStroke.Color = Color3.fromRGB(165, 167, 173)
+    miniStroke.Transparency = 0.45
+    miniStroke.Thickness = 1.2
+    miniStroke.Parent = miniFrame
+
+    local miniHitArea = Instance.new("TextLabel")
+    miniHitArea.Name = "ExpandArea"
+    miniHitArea.Parent = miniFrame
+    miniHitArea.BackgroundTransparency = 1
+    miniHitArea.Size = UDim2.new(1, 0, 1, 0)
+    miniHitArea.Font = Enum.Font.GothamBold
+    miniHitArea.Text = "-"
+    miniHitArea.TextColor3 = Color3.fromRGB(245, 245, 248)
+    miniHitArea.TextSize = 18
+    miniHitArea.Active = true
+
+    refreshPlayerListUI = function()
+        if not espUI or not espUI.Parent then return end
+        for _, child in ipairs(scrollFrame:GetChildren()) do
+            if child:IsA("Frame") then
+                child:Destroy()
+            end
+        end
+
+        local targets = getTargetPlayersSorted()
+        local count = #targets
+        allLabel.Text = "All (Tất cả người chơi)"
+
+        local allSelected = count > 0
+        for _, p in ipairs(targets) do
+            if not selectedPlayers[p.UserId] then
+                allSelected = false
+                break
+            end
+        end
+        allCheckBox.Text = allSelected and "✓" or ""
+        allCheckStroke.Color = allSelected and Color3.fromRGB(255, 90, 90) or Color3.fromRGB(150, 150, 156)
+
+        for idx, p in ipairs(targets) do
+            local targetPlayer = p
+            local userId = targetPlayer.UserId
+            local row = Instance.new("Frame")
+            row.Name = "Player_" .. tostring(userId)
+            row.Parent = scrollFrame
+            row.LayoutOrder = idx
+            row.BackgroundTransparency = 1
+            row.Size = UDim2.new(1, -6, 0, rowHeight)
+            row.BorderSizePixel = 0
+
+            local isChecked = selectedPlayers[userId] == true
+
+            local espCheck = Instance.new("TextButton")
+            espCheck.Name = "EspCheck"
+            espCheck.Parent = row
+            espCheck.AnchorPoint = Vector2.new(0, 0.5)
+            espCheck.Position = UDim2.new(0, 4, 0.5, 0)
+            espCheck.Size = UDim2.new(0, 20, 0, 20)
+            espCheck.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+            espCheck.BackgroundTransparency = 0.35
+            espCheck.Font = Enum.Font.GothamBold
+            espCheck.Text = isChecked and "✓" or ""
+            espCheck.TextColor3 = Color3.fromRGB(255, 90, 90)
+            espCheck.TextSize = 13
+            espCheck.BorderSizePixel = 0
+            espCheck.ZIndex = 2
+
+            local espCheckCorner = Instance.new("UICorner")
+            espCheckCorner.CornerRadius = UDim.new(0, 6)
+            espCheckCorner.Parent = espCheck
+
+            local espCheckStroke = Instance.new("UIStroke")
+            espCheckStroke.Color = isChecked and Color3.fromRGB(255, 90, 90) or Color3.fromRGB(150, 150, 156)
+            espCheckStroke.Transparency = 0.35
+            espCheckStroke.Thickness = 1.2
+            espCheckStroke.Parent = espCheck
+
+            local nameBtn = Instance.new("TextButton")
+            nameBtn.Name = "NameBtn"
+            nameBtn.Parent = row
+            nameBtn.BackgroundTransparency = 1
+            nameBtn.Position = UDim2.new(0, 32, 0, 0)
+            nameBtn.Size = UDim2.new(1, -34, 1, -1)
+            nameBtn.Font = Enum.Font.Gotham
+            nameBtn.Text = string.format("%s (%s)", targetPlayer.Name, targetPlayer.DisplayName)
+            nameBtn.TextColor3 = isChecked and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(220, 220, 226)
+            nameBtn.TextSize = 13
+            nameBtn.TextXAlignment = Enum.TextXAlignment.Left
+            nameBtn.TextTruncate = Enum.TextTruncate.AtEnd
+            nameBtn.ZIndex = 2
+
+            local rowDivider = Instance.new("Frame")
+            rowDivider.Name = "RowDivider"
+            rowDivider.Parent = row
+            rowDivider.BackgroundColor3 = Color3.fromRGB(120, 120, 126)
+            rowDivider.BackgroundTransparency = 0.68
+            rowDivider.BorderSizePixel = 0
+            rowDivider.Position = UDim2.new(0, 0, 1, -1)
+            rowDivider.Size = UDim2.new(1, 0, 0, 1)
+
+            local function toggleSelect()
+                local nextState = not (selectedPlayers[userId] == true)
+                selectedPlayers[userId] = nextState
+                if nextState then
+                    pinCounter = pinCounter + 1
+                    pinnedOrder[userId] = pinCounter
+                    espEnabled = true
+                    startESPLoop()
+                    createESPForPlayer(targetPlayer)
+                    updateESP()
+                else
+                    pinnedOrder[userId] = nil
+                    cleanupESPForPlayer(targetPlayer)
+                    if not hasAnySelectedPlayer() then
+                        stopESPLoop()
+                    end
+                end
+                refreshPlayerListUI()
+                if nextState then
+                    scrollFrame.CanvasPosition = Vector2.new(0, 0)
+                end
+            end
+
+            espCheck.Activated:Connect(toggleSelect)
+            nameBtn.Activated:Connect(toggleSelect)
+        end
+
+        local totalContentHeight = count * rowHeight
+        scrollFrame.CanvasSize = UDim2.new(0, 0, 0, totalContentHeight)
+        if count > maxVisibleRows then
+            scrollFrame.ScrollingEnabled = true
+            scrollFrame.ScrollBarThickness = 4
+        else
+            scrollFrame.ScrollingEnabled = false
+            scrollFrame.ScrollBarThickness = 0
+            scrollFrame.CanvasPosition = Vector2.new(0, 0)
+        end
+    end
+
+    local function toggleAllSelection()
+        local targets = getTargetPlayersSorted()
+        if #targets == 0 then return end
+        local allCurrentlySelected = true
+        for _, p in ipairs(targets) do
+            if not selectedPlayers[p.UserId] then
+                allCurrentlySelected = false
+                break
+            end
+        end
+        local newState = not allCurrentlySelected
+        for _, p in ipairs(targets) do
+            selectedPlayers[p.UserId] = newState
+            if not newState then
+                pinnedOrder[p.UserId] = nil
+                cleanupESPForPlayer(p)
+            elseif not pinnedOrder[p.UserId] then
+                pinCounter = pinCounter + 1
+                pinnedOrder[p.UserId] = pinCounter
+            end
+        end
+
+        if newState then
+            espEnabled = true
+            startESPLoop()
+            for _, p in ipairs(targets) do
+                createESPForPlayer(p)
+            end
+            updateESP()
+        else
+            stopESPLoop()
+        end
+        refreshPlayerListUI()
+    end
+
+    allCheckBox.Activated:Connect(toggleAllSelection)
+    allLabel.Activated:Connect(toggleAllSelection)
+
+    local function setMinimizedState(minimized)
+        isMinimized = minimized
+        if isMinimized then
+            miniFrame.Position = mainFrame.Position
+            mainFrame.Visible = false
+            miniFrame.Visible = true
+        else
+            mainFrame.Position = miniFrame.Position
+            miniFrame.Visible = false
+            mainFrame.Visible = true
+            refreshPlayerListUI()
+        end
+    end
+
+    minimizeBtn.Activated:Connect(function()
+        setMinimizedState(true)
+    end)
+
+    makeDraggable(header, mainFrame, nil)
+    makeDraggable(miniFrame, miniFrame, function()
+        setMinimizedState(false)
+    end)
+
+    refreshPlayerListUI()
+end
+
+startESPLoop = function()
+    if #espConnections > 0 then return end
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= Players.LocalPlayer then
+            if selectedPlayers[player.UserId] then
+                createESPForPlayer(player)
+            end
+            table.insert(espConnections, player.CharacterAdded:Connect(function()
+                if espEnabled and selectedPlayers[player.UserId] then
+                    task.defer(function()
+                        createESPForPlayer(player)
+                    end)
+                end
+            end))
+        end
+    end
+
+    table.insert(espConnections, Players.PlayerAdded:Connect(function(player)
+        if player ~= Players.LocalPlayer then
+            table.insert(espConnections, player.CharacterAdded:Connect(function()
+                if espEnabled and selectedPlayers[player.UserId] then
+                    task.defer(function()
+                        createESPForPlayer(player)
+                    end)
+                end
+            end))
+        end
+        if refreshPlayerListUI then
+            refreshPlayerListUI()
+        end
+    end))
+
+    table.insert(espConnections, Players.PlayerRemoving:Connect(function(player)
+        selectedPlayers[player.UserId] = nil
+        pinnedOrder[player.UserId] = nil
+        cleanupESPForPlayer(player)
+        if not hasAnySelectedPlayer() then
+            stopESPLoop()
+        end
+        if refreshPlayerListUI then
+            refreshPlayerListUI()
+        end
+    end))
+
+    table.insert(espConnections, RunService.RenderStepped:Connect(updateESP))
+end
+
+stopESPLoop = function()
+    espEnabled = false
+    for _, connection in ipairs(espConnections) do
         connection:Disconnect()
     end
     espConnections = {}
 
-    -- 清理所有ESP
-    for _, player in pairs(Players:GetPlayers()) do
+    for _, player in ipairs(Players:GetPlayers()) do
         if player ~= Players.LocalPlayer then
             cleanupESPForPlayer(player)
         end
     end
-
-    -- Đóng bảng chọn người chơi
-    destroyESPSelectorUI()
-
-    print("ESP đã tắt")
 end
 
+-- Gắn hàm này vào nút "ESP" trong menu chính của bạn
 local function ToggleESP()
-    espEnabled = not espEnabled
-    if espEnabled then
-        startESP()
-        Message("ESP", "Đã bật ESP", 2)
-    else
-        stopESP()
-        Message("ESP", "Đã tắt ESP", 2)
+    panelVisible = not panelVisible
+    createESPPanel()
+    if espUI then
+        espUI.Enabled = panelVisible
     end
-end-- ===================== UI初始化 =====================
+    if panelVisible then
+        if refreshPlayerListUI then
+            refreshPlayerListUI()
+        end
+        safeMessage("ESP", "Đã mở bảng ESP", 2)
+    else
+        safeMessage("ESP", "Đã ẩn bảng ESP", 2)
+    end
+end
+-- ===================== UI初始化 =====================
 local mainUI = UI:NewWindow("Eat the World")
-
--- 自动子菜单
 local autoSection = mainUI:NewSection("Tự động")
+
 autoSection:CreateToggle("Auto Farm", function(enabled)
     autofarm = enabled
     config.autofarm = enabled
@@ -6983,26 +6483,13 @@ autoSection:CreateToggle("Auto Farm", function(enabled)
         bedrock.Position = Vector3.new(0, -5, 0)
         bedrock.BrickColor = BrickColor.Black()
         bedrock.Parent = workspace
-
         local map, chunks = workspace:FindFirstChild("Map"), workspace:FindFirstChild("Chunks")
         if map and chunks then
             map.Parent, chunks.Parent = nil, nil
         end
-
         local numChunks = 0
         
-        local hum,
-            root,
-            size,
-            events,
-            eat,
-            grab,
-            sell,
-            sendTrack,
-            chunk,
-            radius,
-            autoConn,
-            sizeConn
+        local hum, root, size, events, eat, grab, sell, sendTrack, chunk, radius, autoConn
         
         local function onCharAdd(char)
             numChunks = 0
@@ -7032,7 +6519,6 @@ autoSection:CreateToggle("Auto Farm", function(enabled)
                 local eatSeconds = math.floor(eatTime)
                 
                 local y = bedrock.Position.Y + bedrock.Size.Y / 2 + hum.HipHeight + root.Size.Y / 2
-
                 local sizeAdd = LocalPlayer.Upgrades.Multiplier.Value / 100
                 local addAmount = LocalPlayer.Upgrades.MaxSize.Value / sizeAdd
                 
@@ -7086,24 +6572,12 @@ autoSection:CreateToggle("Auto Farm", function(enabled)
                         sell:FireServer()
                         
                         if not sellDebounce then
-                            local args = {
-                                {
-                                    MapTime = -1,
-                                    Paused = true
-                                }
-                            }
-                            Events.SetServerSettings:FireServer(unpack(args))
+                            Events.SetServerSettings:FireServer({ MapTime = -1, Paused = true })
                         end
                         
                         sellDebounce = true
                     else
-                        local args = {
-                            {
-                                MapTime = -1,
-                                Paused = true
-                            }
-                        }
-                        Events.SetServerSettings:FireServer(unpack(args))
+                        Events.SetServerSettings:FireServer({ MapTime = -1, Paused = true })
                     end
                     numChunks = 0
                 elseif size.Value == 0 then
@@ -7128,13 +6602,7 @@ autoSection:CreateToggle("Auto Farm", function(enabled)
                     local offset = CFrame.new(x, 0, z + r * 2)
                     
                     if z > bound then
-                        local args = {
-                            {
-                                MapTime = -1,
-                                Paused = true
-                            }
-                        }
-                        Events.SetServerSettings:FireServer(unpack(args))
+                        Events.SetServerSettings:FireServer({ MapTime = -1, Paused = true })
                         numChunks = 0
                     end
                     
@@ -7146,13 +6614,7 @@ autoSection:CreateToggle("Auto Farm", function(enabled)
             
             hum.Died:Connect(function()
                 autoConn:Disconnect()
-                local args = {
-                    {
-                        MapTime = -1,
-                        Paused = true
-                    }
-                }
-                Events.SetServerSettings:FireServer(unpack(args))
+                Events.SetServerSettings:FireServer({ MapTime = -1, Paused = true })
             end)
             
             char:WaitForChild("LocalChunkManager").Enabled = false
@@ -7166,7 +6628,7 @@ autoSection:CreateToggle("Auto Farm", function(enabled)
         end
         local charAddConn = LocalPlayer.CharacterAdded:Connect(onCharAdd)
         while autofarm do
-            local dt = task.wait()
+            task.wait()
             if workspace:FindFirstChild("Loading") then
                 workspace.Loading:Destroy()
             end
@@ -7185,13 +6647,22 @@ autoSection:CreateToggle("Auto Farm", function(enabled)
         if map and chunks then
             map.Parent, chunks.Parent = workspace, workspace
         end
-        hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+        if hum then
+            hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+        end
         bedrock:Destroy()
-        LocalPlayer.Character.LocalChunkManager.Enabled = true
-        LocalPlayer.Character.Animate.Enabled = true
+        if LocalPlayer.Character then
+            if LocalPlayer.Character:FindFirstChild("LocalChunkManager") then
+                LocalPlayer.Character.LocalChunkManager.Enabled = true
+            end
+            if LocalPlayer.Character:FindFirstChild("Animate") then
+                LocalPlayer.Character.Animate.Enabled = true
+            end
+        end
         text:Destroy()
     end)()
 end)
+
 autoSection:CreateToggle("Receive", function(enabled)
     autoClaimRewards = enabled
     config.autoClaimRewards = enabled
@@ -7205,14 +6676,11 @@ autoSection:CreateToggle("Receive", function(enabled)
                     Events.RewardEvent:FireServer(reward)
                 end
             end
-            
             Events.SpinEvent:FireServer()
         end
     end)()
 end)
 
-
--- Danh sách tên item cần dịch chuyển vào giữa nhân vật (viết thường để khớp không phân biệt hoa/thường)
 local TARGET_ITEMS = {
     ["ornament"] = true,
     ["vật trang trí"] = true,
@@ -7231,7 +6699,6 @@ local TARGET_ITEMS = {
     ["gems"] = true,
 }
 
--- Kiểm tra object có thuộc về nhân vật của người chơi nào không
 local function isPlayerCharacter(obj)
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr.Character and obj:IsDescendantOf(plr.Character) then
@@ -7241,7 +6708,6 @@ local function isPlayerCharacter(obj)
     return false
 end
 
--- Dịch chuyển BasePart hoặc Model vào chính giữa người nhân vật
 local function moveItemToCenter(obj, centerCFrame)
     if obj:IsA("BasePart") and not obj.Anchored then
         obj.CFrame = centerCFrame
@@ -7258,23 +6724,19 @@ local function moveItemToCenter(obj, centerCFrame)
     end
 end
 
--- Tự động chạy vĩnh viễn ngay khi bật script
 coroutine.wrap(function()
     local elapsed = 0
-
     RunService.RenderStepped:Connect(function(dt)
         elapsed += dt
         if elapsed < 0.05 then
             return
         end
         elapsed = 0
-
         local char = LocalPlayer.Character
         local hrp = char and char:FindFirstChild("HumanoidRootPart")
         if not hrp then
             return
         end
-
         local centerCFrame = hrp.CFrame
         for _, item in ipairs(Workspace:GetDescendants()) do
             if TARGET_ITEMS[string.lower(item.Name)] and not isPlayerCharacter(item) then
@@ -7283,11 +6745,13 @@ coroutine.wrap(function()
         end
     end)
 end)()
+
 autoSection:CreateToggle("ShowMap", function(enabled)
     showMap = enabled
     config.showMap = enabled
     autoSaveConfig()
 end)
+
 autoSection:CreateToggle("Auto Eat", function(enabled)
     autoeat = enabled
     config.autoeat = enabled
@@ -7296,7 +6760,6 @@ autoSection:CreateToggle("Auto Eat", function(enabled)
     coroutine.wrap(function()
         while autoeat do
             task.wait()
-            
             if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") and LocalPlayer.Character:FindFirstChild("Size") and LocalPlayer.Character:FindFirstChild("Events") and LocalPlayer.Character.Events:FindFirstChild("Grab") and LocalPlayer.Character.Events:FindFirstChild("Eat") and LocalPlayer.Character:FindFirstChild("CurrentChunk") then
                 LocalPlayer.Character.HumanoidRootPart.Anchored = false
                 LocalPlayer.Character.Events.Grab:FireServer()
@@ -7305,17 +6768,13 @@ autoSection:CreateToggle("Auto Eat", function(enabled)
         end
     end)()
 end)
--- Tính năng "An toàn" (Bật/tắt tạo nền Platform tại Y = 4000 màu xám trong suốt + bảng nhỏ có nút ❤️ và 😜)
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
+-- Tính năng "An toàn"
 local platformBedrock = nil
 local platformEnabled = (config and config.platformEnabled) or false
 local PLATFORM_Y = 4000
 local PLATFORM_HEIGHT = 2
 local PLATFORM_SURFACE_Y = PLATFORM_Y + (PLATFORM_HEIGHT * 0.5) + 3.2
-
 local safePlatformGui = nil
 local safeToggleInstance = nil
 local savedOriginalCFrame = nil
@@ -7378,18 +6837,13 @@ local function teleportToPlatform()
 	local char = lp and lp.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	if not hrp then return end
-
 	ensureSafePlatform()
-
-	-- Lưu vị trí ban đầu nếu chưa ở trên nền Y = 4000
 	if math.abs(hrp.Position.Y - PLATFORM_SURFACE_Y) > 15 then
 		savedOriginalCFrame = hrp.CFrame
 	end
-
 	local targetPos = Vector3.new(hrp.Position.X, PLATFORM_SURFACE_Y, hrp.Position.Z)
 	local lookDir = hrp.CFrame.LookVector
 	local flatLook = Vector3.new(lookDir.X, 0, lookDir.Z)
-
 	pcall(function()
 		hrp.AssemblyLinearVelocity = Vector3.zero
 		hrp.AssemblyAngularVelocity = Vector3.zero
@@ -7399,7 +6853,6 @@ local function teleportToPlatform()
 			hrp.CFrame = CFrame.new(targetPos)
 		end
 	end)
-
 	if type(Message) == "function" then
 		pcall(function()
 			Message("An toàn", "Đã dịch chuyển lên nền (Y = " .. tostring(PLATFORM_Y) .. ")", 2)
@@ -7412,7 +6865,6 @@ local function teleportBackToOriginal()
 	local char = lp and lp.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	if not hrp then return end
-
 	if not savedOriginalCFrame then
 		if type(Message) == "function" then
 			pcall(function()
@@ -7421,14 +6873,12 @@ local function teleportBackToOriginal()
 		end
 		return
 	end
-
 	local targetCFrame = savedOriginalCFrame
 	pcall(function()
 		hrp.AssemblyLinearVelocity = Vector3.zero
 		hrp.AssemblyAngularVelocity = Vector3.zero
 		hrp.CFrame = targetCFrame
 	end)
-
 	if type(Message) == "function" then
 		pcall(function()
 			Message("An toàn", "Đã quay lại vị trí ban đầu", 2)
@@ -7438,13 +6888,10 @@ end
 
 local function createSafePlatformUI()
 	destroySafePlatformUI()
-
 	local parent = getSafeGuiParent()
 	if not parent then return end
-
 	local old = parent:FindFirstChild("SafePlatformYGui")
 	if old then old:Destroy() end
-
 	local darkBgColor = Color3.fromRGB(32, 30, 30)
 	local borderColor = Color3.fromRGB(95, 90, 90)
 	local dividerColor = Color3.fromRGB(115, 110, 110)
@@ -7502,13 +6949,11 @@ local function createSafePlatformUI()
 	divider.BorderSizePixel = 0
 	divider.Parent = headerBar
 
-	-- Kéo thả di chuyển bảng nhỏ
 	do
 		local dragging = false
 		local dragStart = nil
 		local startPos = nil
 		local renderConn = nil
-
 		local function stopDrag()
 			dragging = false
 			dragStart = nil
@@ -7518,13 +6963,11 @@ local function createSafePlatformUI()
 				renderConn = nil
 			end
 		end
-
 		headerBar.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				dragging = true
 				dragStart = Vector2.new(input.Position.X, input.Position.Y)
 				startPos = mainFrame.Position
-
 				if renderConn then
 					renderConn:Disconnect()
 				end
@@ -7541,7 +6984,6 @@ local function createSafePlatformUI()
 						startPos.Y.Offset + delta.Y
 					)
 				end)
-
 				input.Changed:Connect(function()
 					if input.UserInputState == Enum.UserInputState.End then
 						stopDrag()
@@ -7549,7 +6991,6 @@ local function createSafePlatformUI()
 				end)
 			end
 		end)
-
 		UserInputService.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				if dragging then
@@ -7608,7 +7049,6 @@ local function createSafePlatformUI()
 	heartBtn.MouseButton1Click:Connect(function()
 		teleportToPlatform()
 	end)
-
 	backBtn.MouseButton1Click:Connect(function()
 		teleportBackToOriginal()
 	end)
@@ -7617,12 +7057,10 @@ end
 local function setSafePlatformEnabled(enabled)
 	local state = (enabled == true)
 	platformEnabled = state
-
 	if state then
 		destroySafePlatformPart()
 		ensureSafePlatform()
 		createSafePlatformUI()
-
 		if type(Message) == "function" then
 			pcall(function()
 				Message("An toàn", "Đã bật nền tại Y = " .. tostring(PLATFORM_Y), 2)
@@ -7631,20 +7069,17 @@ local function setSafePlatformEnabled(enabled)
 	else
 		destroySafePlatformPart()
 		destroySafePlatformUI()
-
 		if type(Message) == "function" then
 			pcall(function()
 				Message("An toàn", "Đã tắt nền", 2)
 			end)
 		end
 	end
-
 	if safeToggleInstance and type(safeToggleInstance.Set) == "function" then
 		pcall(function()
 			safeToggleInstance:Set(state)
 		end)
 	end
-
 	if type(config) == "table" then
 		config.platformEnabled = state
 		if type(autoSaveConfig) == "function" then
@@ -7653,16 +7088,13 @@ local function setSafePlatformEnabled(enabled)
 	end
 end
 
-local function togglePlatform()
-	setSafePlatformEnabled(not platformEnabled)
-end
 local playerCollisionEnabled = false
 local playerCollisionConn = nil
 local savedPartCanCollide = {}
 
-local function applyCollisionToCharacter(character, enabled)
-	if not character then return end
-	for _, part in ipairs(character:GetDescendants()) do
+local function applyCollisionToCharacter(char, enabled)
+	if not char then return end
+	for _, part in ipairs(char:GetDescendants()) do
 		if part:IsA("BasePart") then
 			if enabled then
 				if savedPartCanCollide[part] == nil then
@@ -7685,62 +7117,50 @@ local function applyCollisionToCharacter(character, enabled)
 end
 
 local function togglePlayerCollision(enabled)
-	local PlayersService = game:GetService("Players")
-	local RunServiceService = game:GetService("RunService")
-	local lp = LocalPlayer or PlayersService.LocalPlayer
-
+	local lp = LocalPlayer or Players.LocalPlayer
 	if playerCollisionConn then
 		playerCollisionConn:Disconnect()
 		playerCollisionConn = nil
 	end
-
 	if enabled then
 		playerCollisionEnabled = true
-
-		for _, plr in ipairs(PlayersService:GetPlayers()) do
+		for _, plr in ipairs(Players:GetPlayers()) do
 			if plr ~= lp and plr.Character then
 				applyCollisionToCharacter(plr.Character, true)
 			end
 		end
-
-		playerCollisionConn = RunServiceService.Heartbeat:Connect(function()
+		playerCollisionConn = RunService.Heartbeat:Connect(function()
 			if not playerCollisionEnabled then return end
-			local curLp = LocalPlayer or PlayersService.LocalPlayer
-			for _, plr in ipairs(PlayersService:GetPlayers()) do
+			local curLp = LocalPlayer or Players.LocalPlayer
+			for _, plr in ipairs(Players:GetPlayers()) do
 				if plr ~= curLp and plr.Character then
 					applyCollisionToCharacter(plr.Character, true)
 				end
 			end
 		end)
-
 		if type(Message) == "function" then
 			pcall(function()
-				Message("Va chạm người chơi", "Đã bật: Không đi xuyên người chơi khác", 2)
+				
 			end)
 		end
 	else
 		playerCollisionEnabled = false
-
-		for _, plr in ipairs(PlayersService:GetPlayers()) do
+		for _, plr in ipairs(Players:GetPlayers()) do
 			if plr ~= lp and plr.Character then
 				applyCollisionToCharacter(plr.Character, false)
 			end
 		end
-
-		-- Dọn các part đã rời game hoặc bị xóa
 		for part, _ in pairs(savedPartCanCollide) do
 			if not part or not part.Parent then
 				savedPartCanCollide[part] = nil
 			end
 		end
-
 		if type(Message) == "function" then
 			pcall(function()
-				Message("Va chạm người chơi", "Đã tắt: Có thể đi xuyên người chơi khác", 2)
+				
 			end)
 		end
 	end
-
 	if type(config) == "table" then
 		config.playerCollisionEnabled = playerCollisionEnabled
 		if type(autoSaveConfig) == "function" then
@@ -7748,6 +7168,7 @@ local function togglePlayerCollision(enabled)
 		end
 	end
 end
+
 -- 人物子菜单
 local figureSection = mainUI:NewSection("Nhân vật")
 figureSection:CreateToggle("Ghim", function(enabled)
@@ -7757,7 +7178,6 @@ figureSection:CreateToggle("Ghim", function(enabled)
             pcall(autoSaveConfig)
         end
     end
-
     if enabled then
         if not pinPanelGui or not pinPanelGui.Parent then
             if type(createPinControlPanel) == "function" then
@@ -7771,12 +7191,13 @@ figureSection:CreateToggle("Ghim", function(enabled)
             syncPinPanelButtons()
         end
     else
-        -- Chỉ tắt bảng, giữ nguyên các chế độ đang bật ở nền
         if pinPanelGui then
             pinPanelGui.Enabled = false
         end
     end
-end)figureSection:CreateToggle("Bỏ neo", function(enabled)
+end)
+
+figureSection:CreateToggle("Bỏ neo", function(enabled)
     keepUnanchor = enabled
     config.keepUnanchor = enabled
     autoSaveConfig()
@@ -7805,14 +7226,14 @@ figureSection:CreateToggle("Chống Rơi", function(enabled)
         stopAntiFall()
     end
 end)
+
 safeToggleInstance = figureSection:CreateToggle("An toàn", function(enabled)
 	if enabled == platformEnabled then return end
 	setSafePlatformEnabled(enabled)
 end)
 
-figureSection:CreateToggle("Speed", function(enabled)
+figureSection:CreateToggle("Speed", function(_)
     ToggleSpeedUI()
-    -- 自动关闭开关
     for _, btn in ipairs(figureSection.Buttons) do
         if btn.Name == "ToggleBtn_Speed" then
             local stateLabel = btn:FindFirstChildOfClass("TextLabel")
@@ -7825,55 +7246,6 @@ figureSection:CreateToggle("Speed", function(enabled)
     end
 end)
 
--- 隐身功能变量
-local invisibilityGui = nil
-local invisibilityConnections = {}
-
--- 隐身重置提示弹窗（开启隐身功能时弹出，5 秒自动消失）
-local function showInvisibilityTip()
-    local playerGui = LocalPlayer:WaitForChild("PlayerGui")
-    local old = playerGui:FindFirstChild("ResetTip")
-    if old then old:Destroy() end
-
-    local tip = Instance.new("ScreenGui")
-    tip.Name = "ResetTip"
-    tip.ResetOnSpawn = false
-    tip.DisplayOrder = 1000
-
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.fromOffset(190, 48)
-    frame.Position = UDim2.new(0.5, -95, 0.15, 0)
-    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-    frame.BackgroundTransparency = 0.05
-    frame.BorderSizePixel = 0
-    frame.Parent = tip
-
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 10)
-    corner.Parent = frame
-
-    local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(255, 200, 80)
-    stroke.Thickness = 2
-    stroke.Parent = frame
-
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -16, 1, 0)
-    label.Position = UDim2.fromOffset(8, 0)
-    label.BackgroundTransparency = 1
-    label.Font = Enum.Font.GothamBold
-    label.Text = "Sử dụng sau khi đặt lại nhân vật"
-    label.TextSize = 16
-    label.TextColor3 = Color3.fromRGB(255, 235, 180)
-    label.Parent = frame
-
-    tip.Parent = playerGui
-    task.delay(5, function()
-        if tip and tip.Parent then tip:Destroy() end
-    end)
-end
-
-
 figureSection:CreateToggle("Gravity", function(enabled)
     toggleGravityLock(enabled)
     config.gravityLockEnabled = enabled
@@ -7883,90 +7255,43 @@ end)
 figureSection:CreateToggle("Không xuyên", function(enabled)
     togglePlayerCollision(enabled)
 end)
-figureSection:CreateToggle("Kill", function(enabled)
+
+figureSection:CreateToggle("Kill", function(_)
     ToggleMiaoShaUI()
 end)
 
-figureSection:CreateToggle("ESP", function(enabled)
+figureSection:CreateToggle("ESP", function(_)
     ToggleESP()
-    -- 自动关闭开关
     for _, btn in ipairs(figureSection.Buttons) do
         if btn.Name == "ToggleBtn_ESP" then
             local stateLabel = btn:FindFirstChildOfClass("TextLabel")
             if stateLabel then
-                stateLabel.Text = "ESP"
-                stateLabel.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+                stateLabel.Text = espEnabled and "ESP: ON" or "ESP"
+                stateLabel.BackgroundColor3 = espEnabled and Color3.fromRGB(165, 50, 50) or Color3.fromRGB(60, 60, 70)
             end
             break
         end
     end
 end)
 
--- 重新加入当前服务器函数
 local function rejoinCurrentServer()
-    -- 获取必要的服务
-    local Players = game:GetService("Players")
     local TeleportService = game:GetService("TeleportService")
-    
-    -- 验证本地玩家存在
     local localPlayer = Players.LocalPlayer
-    if not localPlayer then
-        warn("Không lấy được LocalPlayer")
+    if not localPlayer or not game.PlaceId or game.PlaceId <= 0 or not game.JobId or game.JobId == "" then
         return
     end
-    
-    -- 验证当前在服务器中
-    if not game.PlaceId or game.PlaceId <= 0 then
-        warn("Không ở trong game hợp lệ")
-        return
-    end
-    
-    if not game.JobId or game.JobId == "" then
-        warn("Không ở trong máy chủ")
-        return
-    end
-    
-    -- 获取当前服务器信息
-    local placeId = game.PlaceId
-    local jobId = game.JobId
-    
-    print("=== Thông tin máy chủ ===")
-    print("Place ID: ", placeId)
-    print("Job ID: ", jobId)
-    print("=================")
-    
-    -- 执行重新加入
-    print("Đang gửi yêu cầu vào lại...")
-    
-    local success, errorMsg = pcall(function()
-        -- 核心方法：传送到指定的服务器实例
-        TeleportService:TeleportToPlaceInstance(placeId, jobId, localPlayer)
+    local success = pcall(function()
+        TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, localPlayer)
     end)
-    
-    if success then
-        print("Đã gửi yêu cầu vào lại")
-        print("Đang kết nối máy chủ...")
-    else
-        warn("Vào lại thất bại: ", errorMsg)
-        
-        -- 失败后尝试备用方法
-        print("Đang thử cách khác...")
-        
-        local backupSuccess, backupError = pcall(function()
-            -- 备用方法：普通传送（可能进入新服务器）
-            TeleportService:Teleport(placeId, localPlayer)
+    if not success then
+        pcall(function()
+            TeleportService:Teleport(game.PlaceId, localPlayer)
         end)
-        
-        if backupSuccess then
-            print("Cách khác thành công (có thể vào máy chủ mới)")
-        else
-            warn("Cách khác cũng thất bại: ", backupError)
-        end
     end
 end
-figureSection:CreateToggle("Emote", function(enabled)
+
+figureSection:CreateToggle("Emote", function(_)
     loadCustomEmotes()
-    -- 自动关闭开关
     for _, btn in ipairs(figureSection.Buttons) do
         if btn.Name == "ToggleBtn_Emote" then
             local stateLabel = btn:FindFirstChildOfClass("TextLabel")
@@ -7978,41 +7303,26 @@ figureSection:CreateToggle("Emote", function(enabled)
         end
     end
 end)
+
 -- 隐藏和恢复地图功能
 local map = workspace:FindFirstChild("Map")
 local chunks = workspace:FindFirstChild("Chunks")
 local bedrock = nil
 local mapHidden = false
 
--- 隐藏地图显示状态
 local function toggleMap()
     if mapHidden then
-        -- 恢复环境对象
-        if map then
-            map.Parent = workspace
-        end
-        if chunks then
-            chunks.Parent = workspace
-        end
-        
-        -- 移除基岩
+        if map then map.Parent = workspace end
+        if chunks then chunks.Parent = workspace end
         if bedrock and bedrock.Parent then
             bedrock:Destroy()
             bedrock = nil
         end
-        
         Message("Thông báo", "Đã khôi phục bản đồ, xóa nền", 2)
         mapHidden = false
     else
-        -- 隐藏环境对象
-        if map then
-            map.Parent = nil
-        end
-        if chunks then
-            chunks.Parent = nil
-        end
-        
-        -- 生成基岩
+        if map then map.Parent = nil end
+        if chunks then chunks.Parent = nil end
         bedrock = Instance.new("Part")
         bedrock.Name = "HiddenEnvironmentBedrock"
         bedrock.Anchored = true
@@ -8020,27 +7330,19 @@ local function toggleMap()
         bedrock.Position = Vector3.new(0, 0, 0)
         bedrock.BrickColor = BrickColor.new("grey")
         bedrock.Parent = workspace
-        
         Message("Thông báo", "Đã ẩn bản đồ, tạo nền", 2)
         mapHidden = true
     end
 end
 
--- 平台创建功能
--- 平台创建功能
--- ===================== 1. TẠO NỀN (CÓ BẢNG CHỌN Y & NÚT ❤️) =====================
-local platformBedrock = nil
-local platformEnabled = (config and config.platformEnabled) or false
+-- ===================== 1. TẠO NỀN =====================
 local platformY = (config and type(config.platformY) == "number") and config.platformY or 0
-
 local PLATFORM_STEP = 50
 local PLATFORM_MAX_Y = 5000
 local PLATFORM_MIN_Y = -5000
-local PLATFORM_HEIGHT = 2
 local PLATFORM_WIDTH = 10000
 local PLATFORM_LENGTH = 10000
-local PLATFORM_LENGTH = 10000
-local PLATFORM_ TRANSPARENCY = 10
+local PLATFORM_TRANSPARENCY = 10
 local platformGui = nil
 local updatePlatformYDisplay = nil
 
@@ -8049,7 +7351,6 @@ local function clampPlatformY(val)
 	num = math.clamp(num, PLATFORM_MIN_Y, PLATFORM_MAX_Y)
 	return math.floor((num + (num >= 0 and 25 or -25)) / PLATFORM_STEP) * PLATFORM_STEP
 end
-
 platformY = clampPlatformY(platformY)
 
 local function syncPlatformPosition()
@@ -8068,41 +7369,6 @@ local function syncPlatformPosition()
 	end
 	if updatePlatformYDisplay then
 		updatePlatformYDisplay()
-	end
-end
-
-local function teleportToPlatform()
-	local lp = LocalPlayer or game:GetService("Players").LocalPlayer
-	local char = lp and lp.Character
-	local hrp = char and char:FindFirstChild("HumanoidRootPart")
-	if not hrp then
-		if type(Message) == "function" then
-			pcall(function()
-				Message("Tạo nền", "Không tìm thấy nhân vật để dịch chuyển", 2)
-			end)
-		end
-		return
-	end
-
-	local topSurfaceY = platformY + (PLATFORM_HEIGHT * 0.5) + 3.2
-	local currentLook = hrp.CFrame.LookVector
-	local flatLook = Vector3.new(currentLook.X, 0, currentLook.Z)
-	local targetPos = Vector3.new(hrp.Position.X, topSurfaceY, hrp.Position.Z)
-
-	pcall(function()
-		hrp.AssemblyLinearVelocity = Vector3.zero
-		hrp.AssemblyAngularVelocity = Vector3.zero
-		if flatLook.Magnitude > 0.001 then
-			hrp.CFrame = CFrame.lookAt(targetPos, targetPos + flatLook.Unit)
-		else
-			hrp.CFrame = CFrame.new(targetPos)
-		end
-	end)
-
-	if type(Message) == "function" then
-		pcall(function()
-			Message("Tạo nền", "Đã dịch chuyển lên nền (Y: " .. tostring(platformY) .. ")", 2)
-		end)
 	end
 end
 
@@ -8134,13 +7400,10 @@ end
 
 local function createPlatformUI()
 	destroyPlatformUI()
-
 	local parent = getPlatformGuiParent()
 	if not parent then return end
-
 	local old = parent:FindFirstChild("PlatformYSelectorGui")
 	if old then old:Destroy() end
-
 	local darkBgColor = Color3.fromRGB(32, 30, 30)
 	local borderColor = Color3.fromRGB(95, 90, 90)
 	local dividerColor = Color3.fromRGB(115, 110, 110)
@@ -8205,7 +7468,6 @@ local function createPlatformUI()
 		local dragStart = nil
 		local startPos = nil
 		local renderConn = nil
-
 		local function stopDrag()
 			dragging = false
 			dragStart = nil
@@ -8215,13 +7477,11 @@ local function createPlatformUI()
 				renderConn = nil
 			end
 		end
-
 		headerBar.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				dragging = true
 				dragStart = Vector2.new(input.Position.X, input.Position.Y)
 				startPos = mainFrame.Position
-
 				if renderConn then
 					renderConn:Disconnect()
 				end
@@ -8238,7 +7498,6 @@ local function createPlatformUI()
 						startPos.Y.Offset + delta.Y
 					)
 				end)
-
 				input.Changed:Connect(function()
 					if input.UserInputState == Enum.UserInputState.End then
 						stopDrag()
@@ -8246,7 +7505,6 @@ local function createPlatformUI()
 				end)
 			end
 		end)
-
 		UserInputService.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				if dragging then
@@ -8353,22 +7611,18 @@ local function createPlatformUI()
 		platformY = math.clamp(platformY - PLATFORM_STEP, PLATFORM_MIN_Y, PLATFORM_MAX_Y)
 		syncPlatformPosition()
 	end)
-
 	plusBtn.MouseButton1Click:Connect(function()
 		platformY = math.clamp(platformY + PLATFORM_STEP, PLATFORM_MIN_Y, PLATFORM_MAX_Y)
 		syncPlatformPosition()
 	end)
-
 	tpHeartBtn.MouseButton1Click:Connect(function()
 		teleportToPlatform()
 	end)
-
 	updatePlatformYDisplay()
 end
 
 local function togglePlatform(forceState)
 	local targetState = (type(forceState) == "boolean") and forceState or (not platformEnabled)
-
 	if not targetState then
 		if platformBedrock and platformBedrock.Parent then
 			platformBedrock:Destroy()
@@ -8400,10 +7654,8 @@ local function togglePlatform(forceState)
 		platformBedrock.Transparency = 0.55
 		platformBedrock.Material = Enum.Material.SmoothPlastic
 		platformBedrock.Parent = workspace
-
 		createPlatformUI()
 		syncPlatformPosition()
-
 		platformEnabled = true
 		if type(config) == "table" then
 			config.platformEnabled = true
@@ -8419,12 +7671,10 @@ local function togglePlatform(forceState)
 	end
 end
 
-
--- ===================== 2. NỀN VÔ HẠN (BÁM X, Z THEO NHÂN VẬT & CỐ ĐỊNH Y = 0) =====================
+-- ===================== 2. NỀN VÔ HẠN =====================
 local infinitePlatformPart = nil
 local infinitePlatformEnabled = (config and config.infinitePlatformEnabled) or false
 local infinitePlatformConn = nil
-
 local INF_PLATFORM_Y = 0
 local INF_PLATFORM_SIZE = Vector3.new(24, 2, 24)
 local INF_PLATFORM_TRANSPARENCY = 10
@@ -8437,16 +7687,14 @@ local function stopInfinitePlatformFollow()
 end
 
 local function toggleInfinitePlatform(forceState)
-	local lp = LocalPlayer or game:GetService("Players").LocalPlayer
+	local lp = LocalPlayer or Players.LocalPlayer
 	local targetState = (type(forceState) == "boolean") and forceState or (not infinitePlatformEnabled)
-
 	if not targetState then
 		stopInfinitePlatformFollow()
 		if infinitePlatformPart and infinitePlatformPart.Parent then
 			infinitePlatformPart:Destroy()
 			infinitePlatformPart = nil
 		end
-
 		infinitePlatformEnabled = false
 		if type(config) == "table" then
 			config.infinitePlatformEnabled = false
@@ -8464,7 +7712,6 @@ local function toggleInfinitePlatform(forceState)
 		if infinitePlatformPart and infinitePlatformPart.Parent then
 			infinitePlatformPart:Destroy()
 		end
-
 		infinitePlatformPart = Instance.new("Part")
 		infinitePlatformPart.Name = "InfiniteFollowPlatform"
 		infinitePlatformPart.Anchored = true
@@ -8473,7 +7720,6 @@ local function toggleInfinitePlatform(forceState)
 		infinitePlatformPart.Transparency = INF_PLATFORM_TRANSPARENCY
 		infinitePlatformPart.Material = Enum.Material.SmoothPlastic
 		infinitePlatformPart.Parent = workspace
-
 		local char = lp and lp.Character
 		local hrp = char and char:FindFirstChild("HumanoidRootPart")
 		if hrp then
@@ -8481,19 +7727,17 @@ local function toggleInfinitePlatform(forceState)
 		else
 			infinitePlatformPart.Position = Vector3.new(0, INF_PLATFORM_Y, 0)
 		end
-
 		infinitePlatformConn = RunService.Heartbeat:Connect(function()
 			if not infinitePlatformEnabled or not infinitePlatformPart or not infinitePlatformPart.Parent then
 				return
 			end
-			local curPlr = LocalPlayer or game:GetService("Players").LocalPlayer
+			local curPlr = LocalPlayer or Players.LocalPlayer
 			local curChar = curPlr and curPlr.Character
 			local curHrp = curChar and curChar:FindFirstChild("HumanoidRootPart")
 			if curHrp then
 				infinitePlatformPart.Position = Vector3.new(curHrp.Position.X, INF_PLATFORM_Y, curHrp.Position.Z)
 			end
 		end)
-
 		infinitePlatformEnabled = true
 		if type(config) == "table" then
 			config.infinitePlatformEnabled = true
@@ -8503,11 +7747,13 @@ local function toggleInfinitePlatform(forceState)
 		end
 		if type(Message) == "function" then
 			pcall(function()
-				Message("Nền vô hạn", "Đã bật nền vô hạn (Y = 0)", 2)
+				Message("Nền vô hạn", "Đã bật nền vô hạn", 2)
 			end)
 		end
 	end
-end-- 其他子菜单
+end
+
+-- 其他子菜单
 local otherSection = mainUI:NewSection("Khác")
 otherSection:CreateToggle("Tạo nền", function(enabled)
     togglePlatform(enabled)
@@ -8516,9 +7762,9 @@ end)
 otherSection:CreateToggle("Nền vô hạn", function(enabled)
     toggleInfinitePlatform(enabled)
 end)
-otherSection:CreateToggle("Ẩn bản đồ", function(enabled)
+
+otherSection:CreateToggle("Ẩn bản đồ", function(_)
     toggleMap()
-    -- 自动关闭开关
     for _, btn in ipairs(otherSection.Buttons) do
         if btn.Name == "ToggleBtn_Ẩn bản đồ" then
             local stateLabel = btn:FindFirstChildOfClass("TextLabel")
@@ -8530,15 +7776,15 @@ otherSection:CreateToggle("Ẩn bản đồ", function(enabled)
         end
     end
 end)
+
 otherSection:CreateToggle("Vào lại", function(enabled)
     if enabled then
         rejoinCurrentServer()
-        -- 自动关闭开关
         for _, btn in ipairs(otherSection.Buttons) do
-            if btn.Name == "ToggleBtn_Vào lại máy chủ" then
+            if btn.Name == "ToggleBtn_Vào lại" then
                 local stateLabel = btn:FindFirstChildOfClass("TextLabel")
                 if stateLabel then
-                    stateLabel.Text = "Vào lại máy chủ"
+                    stateLabel.Text = "Vào lại"
                     stateLabel.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
                 end
                 break
@@ -8546,9 +7792,9 @@ otherSection:CreateToggle("Vào lại", function(enabled)
         end
     end
 end)
-otherSection:CreateToggle("Stat", function(enabled)
+
+otherSection:CreateToggle("Stat", function(_)
     togglePlayerDataUI()
-    -- 自动关闭开关
     for _, btn in ipairs(otherSection.Buttons) do
         if btn.Name == "ToggleBtn_Stat" then
             local stateLabel = btn:FindFirstChildOfClass("TextLabel")
@@ -8561,9 +7807,8 @@ otherSection:CreateToggle("Stat", function(enabled)
     end
 end)
 
-otherSection:CreateToggle("Tele Throw", function(enabled)
+otherSection:CreateToggle("Tele Throw", function(_)
     ToggleTeleportThrowUI()
-    -- 自动关闭开关
     for _, btn in ipairs(otherSection.Buttons) do
         if btn.Name == "ToggleBtn_Tele Throw" then
             local stateLabel = btn:FindFirstChildOfClass("TextLabel")
@@ -8575,9 +7820,9 @@ otherSection:CreateToggle("Tele Throw", function(enabled)
         end
     end
 end)
-otherSection:CreateToggle("Tele Hold", function(enabled)
+
+otherSection:CreateToggle("Tele Hold", function(_)
     ToggleTeleportGrabUI()
-    -- 自动关闭开关
     for _, btn in ipairs(otherSection.Buttons) do
         if btn.Name == "ToggleBtn_Tele Hold" then
             local stateLabel = btn:FindFirstChildOfClass("TextLabel")
@@ -8590,42 +7835,17 @@ otherSection:CreateToggle("Tele Hold", function(enabled)
     end
 end)
 
--- 持续抓取功能
 local function grabPlayerNonStop()
-    local args = {
-        false,
-        false,
-        true
-    }
-    game:GetService("Players").LocalPlayer.Character:WaitForChild("Events"):WaitForChild("Grab"):FireServer(unpack(args))
-
-local Players = game:GetService("Players") 
-local player = Players.LocalPlayer 
-local character = player.Character or player.CharacterAdded:Wait() 
-local humanoid = character:WaitForChild("Humanoid") 
-local runService = game:GetService("RunService") 
-local connection 
-
-connection = runService.Heartbeat:Connect(function() 
-	if character and character:FindFirstChild("HumanoidRootPart") then 
-		local rootPart = character.HumanoidRootPart 
-		-- 保持Y轴旋转不变，确保玩家身体直立 
-		local currentCFrame = rootPart.CFrame 
-		local x, y, z = currentCFrame:ToEulerAnglesYXZ() 
-		local newCFrame = CFrame.new(currentCFrame.Position) * CFrame.Angles(0, y, 0) 
-		rootPart.CFrame = newCFrame 
-	end 
-end)
+    local args = { false, false, true }
+    LocalPlayer.Character:WaitForChild("Events"):WaitForChild("Grab"):FireServer(unpack(args))
 end
 
 local grabUI = nil
-
 local function CreateGrabUI()
     if grabUI then
         grabUI:Destroy()
         grabUI = nil
     end
-
     local gui = Instance.new("ScreenGui")
     gui.Name = "GrabUI"
     gui.ResetOnSpawn = false
@@ -8659,9 +7879,7 @@ local function CreateGrabUI()
     stroke.Thickness = 2
     stroke.Parent = btn
 
-    -- Ô vuông nhỏ ở góc trên bên trái để ghim / mở khóa vị trí nút
     local isPinned = false
-
     local pinBox = Instance.new("TextButton")
     pinBox.Name = "pinSquare"
     pinBox.Size = UDim2.fromOffset(22, 22)
@@ -8710,7 +7928,6 @@ local function CreateGrabUI()
         updatePinState()
     end))
 
-    -- 点击执行一次抓取（拖动不算点击； đã ghim thì luôn cho phép bấm）
     table.insert(conns, btn.MouseButton1Click:Connect(function()
         if not isPinned and moved then
             moved = false
@@ -8718,10 +7935,8 @@ local function CreateGrabUI()
         end
         moved = false
         grabPlayerNonStop()
-        Message("Tự động bắt", "Đã thực hiện thao tác kéo", 2)
     end))
 
-    -- 拖动逻辑（chỉ kéo khi chưa ghim）
     table.insert(conns, btn.InputBegan:Connect(function(input)
         if isPinned then return end
         if input.UserInputType == Enum.UserInputType.MouseButton1
@@ -8776,14 +7991,13 @@ local function ToggleGrabUI()
     end
 end
 
-otherSection:CreateToggle("Hold", function(enabled)
+otherSection:CreateToggle("Hold", function(_)
     ToggleGrabUI()
-    -- 自动关闭开关
     for _, btn in ipairs(otherSection.Buttons) do
-        if btn.Name == "ToggleBtn_Tự động bắt" then
+        if btn.Name == "ToggleBtn_Hold" then
             local stateLabel = btn:FindFirstChildOfClass("TextLabel")
             if stateLabel then
-                stateLabel.Text = "Tự động bắt"
+                stateLabel.Text = "Hold"
                 stateLabel.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
             end
             break
@@ -8791,29 +8005,20 @@ otherSection:CreateToggle("Hold", function(enabled)
     end
 end)
 
--- 绑定F键执行持续抓取
 UserInputService.InputBegan:Connect(function(input, processed)
     if not processed and input.KeyCode == Enum.KeyCode.F then
         grabPlayerNonStop()
-        Message("Tự động bắt", "Đã thực hiện thao tác kéo", 2)
     end
 end)
 
 -- ===================== 事件绑定 =====================
--- 角色重生处理
 LocalPlayer.CharacterAdded:Connect(function(newCharacter)
     task.wait(0.5)
-    
-
-    
-    -- 掉落拉回状态恢复
     if antiFallEnabled then
         startAntiFall(newCharacter)
     end
 end)
 
-
-
--- 初始化
 getgenv().FPDH = workspace.FallenPartsDestroyHeight
-Message("Đã tải giao diện", "Đã tải xong trợ giúp Eat the World", 3)
+Message("Đã tải giao diện", "Đã tải xong", 2)
+
