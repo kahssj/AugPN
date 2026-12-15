@@ -289,9 +289,8 @@ local Events = ReplicatedStorage:WaitForChild("Events")
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 configPath = LocalPlayer.Name .. "_chi_chi_world_config.json"
 
--- ======== BẢNG XẾP HẠNG SIZE NGƯỜI CHƠI (THỜI GIAN THỰC) ===========
+-- ======== BẢNG XẾP HẠNG SIZE NGƯỜI CHƠI (THỜI GIAN THỰC) ========
 local HttpService = game:GetService("HttpService")
-
 local function formatNumberWithCommas(num)
 	local n = tonumber(num) or 0
 	local isNegative = n < 0
@@ -557,6 +556,7 @@ local function createSizeLeaderboard()
 	local lightTextColor = Color3.fromRGB(232, 232, 238)
 	local ornamentTextColor = Color3.fromRGB(255, 210, 110)
 
+
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "PlayerSizeLeaderboardGui"
 	screenGui.ResetOnSpawn = false
@@ -580,11 +580,12 @@ local function createSizeLeaderboard()
 	mainFrame.Size = EXPANDED_SIZE
 	mainFrame.Position = UDim2.new(1, -250, 0.5, -100)
 	mainFrame.BackgroundColor3 = darkBgColor
-	mainFrame.BackgroundTransparency = 0.25
+	mainFrame.BackgroundTransparency = 0.6
 	mainFrame.BorderSizePixel = 0
 	mainFrame.ClipsDescendants = false
 	mainFrame.Visible = true
 	mainFrame.Parent = screenGui
+	
 
 	local frameCorner = Instance.new("UICorner")
 	frameCorner.CornerRadius = UDim.new(0, 6)
@@ -592,7 +593,7 @@ local function createSizeLeaderboard()
 
 	local frameStroke = Instance.new("UIStroke")
 	frameStroke.Color = darkBorderColor
-	frameStroke.Transparency = 0.35
+	frameStroke.Transparency = 0.5
 	frameStroke.Thickness = 1
 	frameStroke.Parent = mainFrame
 
@@ -601,7 +602,7 @@ local function createSizeLeaderboard()
 	pinBox.Size = UDim2.fromOffset(18, 18)
 	pinBox.Position = UDim2.fromOffset(-5, -5)
 	pinBox.BackgroundColor3 = Color3.fromRGB(52, 50, 52)
-	pinBox.BackgroundTransparency = 0.1
+	pinBox.BackgroundTransparency = 0.4
 	pinBox.BorderSizePixel = 0
 	pinBox.AutoButtonColor = false
 	pinBox.Text = "🔓"
@@ -644,7 +645,7 @@ local function createSizeLeaderboard()
 	minimizeBtn.Size = UDim2.new(0, 18, 0, 16)
 	minimizeBtn.Position = UDim2.new(1, -18, 0.5, -8)
 	minimizeBtn.BackgroundColor3 = Color3.fromRGB(48, 45, 45)
-	minimizeBtn.BackgroundTransparency = 0.3
+	minimizeBtn.BackgroundTransparency = 0.4
 	minimizeBtn.BorderSizePixel = 0
 	minimizeBtn.Text = "-"
 	minimizeBtn.Font = Enum.Font.SourceSansBold
@@ -877,11 +878,12 @@ local function createSizeLeaderboard()
 end
 
 createSizeLeaderboard()
--- ===================== 配置管理 =====================
-local config = {
+--=======Event token==========
+-- ==================== Quản lý cấu hình ====================
+    local config = {
     autofarm = false,
     autoCollectingCubes = false,
-    autoClaimRewards = false,
+    autoClaimRewards = true,
     farmMoving = false,
     showMap = false,
     autoeat = false,
@@ -6219,9 +6221,9 @@ local function createESPPanel()
     mainFrame.Parent = screenGui
     mainFrame.AnchorPoint = Vector2.new(1, 0)
     mainFrame.Position = UDim2.new(1, -20, 0.24, 0)
-    mainFrame.Size = UDim2.new(0, expandedWidth, 0, expandedHeight)
+    mainFrame.Size = UDim2.new(0.15, 0, 0.3, 0)
     mainFrame.BackgroundColor3 = Color3.fromRGB(36, 36, 38)
-    mainFrame.BackgroundTransparency = 0.08
+    mainFrame.BackgroundTransparency = 0,9
     mainFrame.BorderSizePixel = 0
     mainFrame.Active = true
 
@@ -6864,22 +6866,23 @@ autoSection:CreateToggle("Auto Farm", function(enabled)
     end)()
 end)
 
-autoSection:CreateToggle("Receive", function(enabled)
-    autoClaimRewards = enabled
-    config.autoClaimRewards = enabled
-    autoSaveConfig()
-    
-    coroutine.wrap(function()
-        while autoClaimRewards do
-            task.wait(1)
-            for _, reward in LocalPlayer.TimedRewards:GetChildren() do
-                if reward.Value > 0 then
-                    Events.RewardEvent:FireServer(reward)
-                end
+-- Tự động nhận quà khi mở script
+autoClaimRewards = true
+config.autoClaimRewards = true
+autoSaveConfig()
+
+task.spawn(function()
+    while autoClaimRewards do
+        task.wait(1)
+
+        for _, reward in ipairs(LocalPlayer.TimedRewards:GetChildren()) do
+            if reward.Value > 0 then
+                Events.RewardEvent:FireServer(reward)
             end
-            Events.SpinEvent:FireServer()
         end
-    end)()
+
+        Events.SpinEvent:FireServer()
+    end
 end)
 
 local TARGET_ITEMS = {
@@ -6947,11 +6950,6 @@ coroutine.wrap(function()
     end)
 end)()
 
-autoSection:CreateToggle("ShowMap", function(enabled)
-    showMap = enabled
-    config.showMap = enabled
-    autoSaveConfig()
-end)
 
 autoSection:CreateToggle("Auto Eat", function(enabled)
     autoeat = enabled
@@ -7208,7 +7206,7 @@ local function createSafePlatformUI()
 	heartBtn.BackgroundColor3 = Color3.fromRGB(68, 44, 48)
 	heartBtn.BackgroundTransparency = 0.2
 	heartBtn.BorderSizePixel = 0
-	heartBtn.Text = "❤️"
+	heartBtn.Text = "X"
 	heartBtn.Font = Enum.Font.SourceSansBold
 	heartBtn.TextSize = 16
 	heartBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -7231,7 +7229,7 @@ local function createSafePlatformUI()
 	backBtn.BackgroundColor3 = Color3.fromRGB(48, 46, 46)
 	backBtn.BackgroundTransparency = 0.2
 	backBtn.BorderSizePixel = 0
-	backBtn.Text = "😜"
+	backBtn.Text = "Y"
 	backBtn.Font = Enum.Font.SourceSansBold
 	backBtn.TextSize = 16
 	backBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -8124,4 +8122,3 @@ end)
 
 getgenv().FPDH = workspace.FallenPartsDestroyHeight
 Message("Đã tải giao diện", "Đã tải xong", 2)
-
