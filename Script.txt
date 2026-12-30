@@ -5845,49 +5845,6 @@ local function getESPGuiParent()
     return parent
 end
 
-local function getViewportSize()
-    local cam = workspace.CurrentCamera
-    if cam then
-        return cam.ViewportSize
-    end
-    return Vector2.new(1280, 720)
-end
-
--- Tự động tính kích thước bảng phù hợp với từng thiết bị (Điện thoại / Tablet / PC)
-local function getResponsivePanelMetrics()
-    local vp = getViewportSize()
-    local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-    local isSmallScreen = vp.X <= 900 or vp.Y <= 500
-
-    if isMobile or isSmallScreen then
-        local panelW = math.clamp(math.floor(vp.X * 0.42), 205, 250)
-        local panelH = math.clamp(math.floor(vp.Y * 0.56), 178, 225)
-        return {
-            expandedW = panelW,
-            expandedH = panelH,
-            collapsedW = 54,
-            collapsedH = 38,
-            headerH = 34,
-            rowH = 38,
-            fontTitle = 12,
-            fontRow = 12,
-            isMobile = true,
-        }
-    else
-        return {
-            expandedW = 264,
-            expandedH = 216,
-            collapsedW = 68,
-            collapsedH = 36,
-            headerH = 36,
-            rowH = 38,
-            fontTitle = 13,
-            fontRow = 13,
-            isMobile = false,
-        }
-    end
-end
-
 local function getDynamicHPBarWidth(char)
     if not char then
         return HP_BAR_WIDTH_SMALL
@@ -5899,6 +5856,8 @@ local function getDynamicHPBarWidth(char)
     end)
 
     if ok and extents then
+        -- Nhân vật Roblox R6/R15 mặc định cao ~5-6 studs, rộng ~4 studs.
+        -- Nếu nhân vật lớn hơn mức chuẩn (ví dụ cao > 8 studs hoặc rộng > 6 studs) -> dùng 40px
         if extents.Y > 8 or extents.X > 6 or extents.Z > 6 then
             isLarge = true
         end
@@ -6147,34 +6106,12 @@ local function updateESP()
     end
 end
 
--- Giữ bảng luôn nằm gọn trong màn hình khi kéo
-local function clampPositionToScreen(frame, newPos)
-    local vp = getViewportSize()
-    local size = frame.AbsoluteSize
-    local anchor = frame.AnchorPoint
-
-    local targetAbsX = (newPos.X.Scale * vp.X) + newPos.X.Offset
-    local targetAbsY = (newPos.Y.Scale * vp.Y) + newPos.Y.Offset
-
-    local minX = size.X * anchor.X + 4
-    local maxX = vp.X - size.X * (1 - anchor.X) - 4
-    local minY = size.Y * anchor.Y + 4
-    local maxY = vp.Y - size.Y * (1 - anchor.Y) - 4
-
-    local clampedX = math.clamp(targetAbsX, minX, math.max(minX, maxX))
-    local clampedY = math.clamp(targetAbsY, minY, math.max(minY, maxY))
-
-    return UDim2.new(0, math.floor(clampedX), 0, math.floor(clampedY))
-end
-
--- Hỗ trợ kéo thả + bấm mở/đóng mượt trên cả Điện thoại (Touch) và PC (Mouse)
 local function makeDraggable(dragHandle, targetFrame, onClickCallback)
     local dragging = false
     local moved = false
     local dragInput = nil
     local dragStart = nil
     local startPos = nil
-    local dragThreshold = UserInputService.TouchEnabled and 8 or 4
 
     dragHandle.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -6186,7 +6123,7 @@ local function makeDraggable(dragHandle, targetFrame, onClickCallback)
 
             local conn
             conn = input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End or input.UserInputState == Enum.UserInputState.Cancel then
+                if input.UserInputState == Enum.UserInputState.End then
                     conn:Disconnect()
                     local wasMoved = moved
                     dragging = false
@@ -6208,16 +6145,15 @@ local function makeDraggable(dragHandle, targetFrame, onClickCallback)
     UserInputService.InputChanged:Connect(function(input)
         if input == dragInput and dragging and dragStart and startPos then
             local delta = input.Position - dragStart
-            if delta.Magnitude > dragThreshold then
+            if delta.Magnitude > 4 then
                 moved = true
             end
-            local nextPos = UDim2.new(
+            targetFrame.Position = UDim2.new(
                 startPos.X.Scale,
                 startPos.X.Offset + delta.X,
                 startPos.Y.Scale,
                 startPos.Y.Offset + delta.Y
             )
-            targetFrame.Position = clampPositionToScreen(targetFrame, nextPos)
         end
     end)
 end
@@ -6234,6 +6170,7 @@ local function getTargetPlayersSorted()
         end
     end
 
+    -- Người chơi được tích chọn trong ô vuông sẽ được ghim lên đầu bảng
     table.sort(list, function(a, b)
         local selA = selectedPlayers[a.UserId] == true
         local selB = selectedPlayers[b.UserId] == true
@@ -6264,8 +6201,6 @@ local function createESPPanel()
     local parentGui = getESPGuiParent()
     if not parentGui then return end
 
-    local metrics = getResponsivePanelMetrics()
-
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "ESPControlGui"
     screenGui.ResetOnSpawn = false
@@ -6275,16 +6210,20 @@ local function createESPPanel()
     espUI = screenGui
 
     local isMinimized = false
+    local expandedWidth = 264
+    local expandedHeight = 206
+    local collapsedWidth = 88
+    local collapsedHeight = 38
 
     -- Bảng ESP mở rộng
     local mainFrame = Instance.new("Frame")
     mainFrame.Name = "ESPPanel"
     mainFrame.Parent = screenGui
     mainFrame.AnchorPoint = Vector2.new(1, 0)
-    mainFrame.Position = UDim2.new(1, -14, 0, metrics.isMobile and 56 or 120)
-    mainFrame.Size = UDim2.new(0, metrics.expandedW, 0, metrics.expandedH)
+    mainFrame.Position = UDim2.new(1, -20, 0.24, 0)
+    mainFrame.Size = UDim2.new(0.15, 0, 0.3, 0)
     mainFrame.BackgroundColor3 = Color3.fromRGB(36, 36, 38)
-    mainFrame.BackgroundTransparency = 0.1 -- Đã sửa lỗi dấu phẩy (0,9 -> 0.1 rõ hơn, hoặc đổi thành 0.9 nếu muốn rất trong suốt)
+    mainFrame.BackgroundTransparency = 0,9
     mainFrame.BorderSizePixel = 0
     mainFrame.Active = true
 
@@ -6302,7 +6241,7 @@ local function createESPPanel()
     header.Name = "Header"
     header.Parent = mainFrame
     header.BackgroundTransparency = 1
-    header.Size = UDim2.new(1, 0, 0, metrics.headerH)
+    header.Size = UDim2.new(1, 0, 0, 36)
     header.Active = true
 
     local titleLabel = Instance.new("TextLabel")
@@ -6310,29 +6249,26 @@ local function createESPPanel()
     titleLabel.Parent = header
     titleLabel.BackgroundTransparency = 1
     titleLabel.Position = UDim2.new(0, 12, 0, 0)
-    titleLabel.Size = UDim2.new(1, -48, 1, 0)
+    titleLabel.Size = UDim2.new(1, -44, 1, 0)
     titleLabel.Font = Enum.Font.GothamBold
     titleLabel.Text = "ESP - Chọn Người Chơi"
     titleLabel.TextColor3 = Color3.fromRGB(245, 245, 248)
-    titleLabel.TextSize = metrics.fontTitle
+    titleLabel.TextSize = 13
     titleLabel.TextXAlignment = Enum.TextXAlignment.Left
     titleLabel.TextTruncate = Enum.TextTruncate.AtEnd
-    titleLabel.Active = false
 
-    -- Nút thu gọn to hơn một chút để dễ bấm trên điện thoại
     local minimizeBtn = Instance.new("TextButton")
     minimizeBtn.Name = "MinimizeBtn"
     minimizeBtn.Parent = header
     minimizeBtn.AnchorPoint = Vector2.new(1, 0.5)
-    minimizeBtn.Position = UDim2.new(1, -6, 0.5, 0)
-    minimizeBtn.Size = UDim2.new(0, 32, 0, 30)
+    minimizeBtn.Position = UDim2.new(1, -8, 0.5, 0)
+    minimizeBtn.Size = UDim2.new(0, 24, 0, 24)
     minimizeBtn.BackgroundTransparency = 1
     minimizeBtn.Font = Enum.Font.GothamBold
-    minimizeBtn.Text = "−"
+    minimizeBtn.Text = "-"
     minimizeBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
-    minimizeBtn.TextSize = 20
+    minimizeBtn.TextSize = 16
     minimizeBtn.BorderSizePixel = 0
-    minimizeBtn.ZIndex = 3
 
     local headerDivider = Instance.new("Frame")
     headerDivider.Name = "HeaderDivider"
@@ -6340,15 +6276,15 @@ local function createESPPanel()
     headerDivider.BackgroundColor3 = Color3.fromRGB(120, 120, 126)
     headerDivider.BackgroundTransparency = 0.65
     headerDivider.BorderSizePixel = 0
-    headerDivider.Position = UDim2.new(0, 10, 0, metrics.headerH)
+    headerDivider.Position = UDim2.new(0, 10, 0, 36)
     headerDivider.Size = UDim2.new(1, -20, 0, 1)
 
     local allRow = Instance.new("Frame")
     allRow.Name = "AllRow"
     allRow.Parent = mainFrame
     allRow.BackgroundTransparency = 1
-    allRow.Position = UDim2.new(0, 10, 0, metrics.headerH + 2)
-    allRow.Size = UDim2.new(1, -20, 0, metrics.rowH)
+    allRow.Position = UDim2.new(0, 10, 0, 38)
+    allRow.Size = UDim2.new(1, -20, 0, 38)
     allRow.BorderSizePixel = 0
 
     local allCheckBox = Instance.new("TextButton")
@@ -6356,13 +6292,13 @@ local function createESPPanel()
     allCheckBox.Parent = allRow
     allCheckBox.AnchorPoint = Vector2.new(0, 0.5)
     allCheckBox.Position = UDim2.new(0, 4, 0.5, 0)
-    allCheckBox.Size = UDim2.new(0, 22, 0, 22)
+    allCheckBox.Size = UDim2.new(0, 20, 0, 20)
     allCheckBox.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
     allCheckBox.BackgroundTransparency = 0.35
     allCheckBox.Font = Enum.Font.GothamBold
     allCheckBox.Text = ""
     allCheckBox.TextColor3 = Color3.fromRGB(255, 90, 90)
-    allCheckBox.TextSize = 14
+    allCheckBox.TextSize = 13
     allCheckBox.BorderSizePixel = 0
 
     local allCheckCorner = Instance.new("UICorner")
@@ -6379,33 +6315,32 @@ local function createESPPanel()
     allLabel.Name = "AllLabel"
     allLabel.Parent = allRow
     allLabel.BackgroundTransparency = 1
-    allLabel.Position = UDim2.new(0, 34, 0, 0)
-    allLabel.Size = UDim2.new(1, -36, 1, 0)
+    allLabel.Position = UDim2.new(0, 32, 0, 0)
+    allLabel.Size = UDim2.new(1, -34, 1, 0)
     allLabel.Font = Enum.Font.Gotham
     allLabel.Text = "All (Tất cả người chơi)"
     allLabel.TextColor3 = Color3.fromRGB(225, 225, 230)
-    allLabel.TextSize = metrics.fontRow
+    allLabel.TextSize = 13
     allLabel.TextXAlignment = Enum.TextXAlignment.Left
     allLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
-    local allDividerY = metrics.headerH + metrics.rowH + 2
     local allDivider = Instance.new("Frame")
     allDivider.Name = "AllDivider"
     allDivider.Parent = mainFrame
     allDivider.BackgroundColor3 = Color3.fromRGB(120, 120, 126)
     allDivider.BackgroundTransparency = 0.65
     allDivider.BorderSizePixel = 0
-    allDivider.Position = UDim2.new(0, 10, 0, allDividerY)
+    allDivider.Position = UDim2.new(0, 10, 0, 76)
     allDivider.Size = UDim2.new(1, -20, 0, 1)
 
     local scrollFrame = Instance.new("ScrollingFrame")
     scrollFrame.Name = "PlayerScroll"
     scrollFrame.Parent = mainFrame
     scrollFrame.BackgroundTransparency = 1
-    scrollFrame.Position = UDim2.new(0, 10, 0, allDividerY + 2)
-    scrollFrame.Size = UDim2.new(1, -14, 1, -(allDividerY + 10))
+    scrollFrame.Position = UDim2.new(0, 10, 0, 78)
+    scrollFrame.Size = UDim2.new(1, -14, 1, -86)
     scrollFrame.BorderSizePixel = 0
-    scrollFrame.ScrollBarThickness = metrics.isMobile and 5 or 4
+    scrollFrame.ScrollBarThickness = 4
     scrollFrame.ScrollBarImageColor3 = Color3.fromRGB(155, 155, 162)
     scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
     scrollFrame.ScrollingDirection = Enum.ScrollingDirection.Y
@@ -6415,19 +6350,19 @@ local function createESPPanel()
     listLayout.SortOrder = Enum.SortOrder.LayoutOrder
     listLayout.Padding = UDim.new(0, 0)
 
-    local rowHeight = metrics.rowH
+    local rowHeight = 38
     local maxVisibleRows = 3
 
-    -- Bảng thu gọn (kéo thả được và bấm vào là mở lại)
+    -- Bảng thu gọn
     local miniFrame = Instance.new("Frame")
     miniFrame.Name = "MiniESPPanel"
     miniFrame.Parent = screenGui
     miniFrame.Visible = false
     miniFrame.AnchorPoint = Vector2.new(1, 0)
     miniFrame.Position = mainFrame.Position
-    miniFrame.Size = UDim2.new(0, metrics.collapsedW, 0, metrics.collapsedH)
-    miniFrame.BackgroundColor3 = Color3.fromRGB(52, 54, 58)
-    miniFrame.BackgroundTransparency = 0.08
+    miniFrame.Size = UDim2.new(0, collapsedWidth, 0, collapsedHeight)
+    miniFrame.BackgroundColor3 = Color3.fromRGB(64, 66, 70)
+    miniFrame.BackgroundTransparency = 0.04
     miniFrame.BorderSizePixel = 0
     miniFrame.Active = true
 
@@ -6447,23 +6382,10 @@ local function createESPPanel()
     miniHitArea.BackgroundTransparency = 1
     miniHitArea.Size = UDim2.new(1, 0, 1, 0)
     miniHitArea.Font = Enum.Font.GothamBold
-    miniHitArea.Text = "ESP +"
+    miniHitArea.Text = "-"
     miniHitArea.TextColor3 = Color3.fromRGB(245, 245, 248)
-    miniHitArea.TextSize = 13
-    miniHitArea.Active = false -- QUAN TRỌNG: tắt Active để không chặn thao tác chạm trên điện thoại
-
-    -- Tự động cập nhật lại kích thước nếu người dùng xoay màn hình điện thoại
-    local cam = workspace.CurrentCamera
-    if cam then
-        cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-            if not espUI or not espUI.Parent then return end
-            local m = getResponsivePanelMetrics()
-            mainFrame.Size = UDim2.new(0, m.expandedW, 0, m.expandedH)
-            miniFrame.Size = UDim2.new(0, m.collapsedW, 0, m.collapsedH)
-            mainFrame.Position = clampPositionToScreen(mainFrame, mainFrame.Position)
-            miniFrame.Position = clampPositionToScreen(miniFrame, miniFrame.Position)
-        end)
-    end
+    miniHitArea.TextSize = 18
+    miniHitArea.Active = true
 
     refreshPlayerListUI = function()
         if not espUI or not espUI.Parent then return end
@@ -6505,13 +6427,13 @@ local function createESPPanel()
             espCheck.Parent = row
             espCheck.AnchorPoint = Vector2.new(0, 0.5)
             espCheck.Position = UDim2.new(0, 4, 0.5, 0)
-            espCheck.Size = UDim2.new(0, 22, 0, 22)
+            espCheck.Size = UDim2.new(0, 20, 0, 20)
             espCheck.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
             espCheck.BackgroundTransparency = 0.35
             espCheck.Font = Enum.Font.GothamBold
             espCheck.Text = isChecked and "✓" or ""
             espCheck.TextColor3 = Color3.fromRGB(255, 90, 90)
-            espCheck.TextSize = 14
+            espCheck.TextSize = 13
             espCheck.BorderSizePixel = 0
             espCheck.ZIndex = 2
 
@@ -6529,12 +6451,12 @@ local function createESPPanel()
             nameBtn.Name = "NameBtn"
             nameBtn.Parent = row
             nameBtn.BackgroundTransparency = 1
-            nameBtn.Position = UDim2.new(0, 34, 0, 0)
-            nameBtn.Size = UDim2.new(1, -36, 1, -1)
+            nameBtn.Position = UDim2.new(0, 32, 0, 0)
+            nameBtn.Size = UDim2.new(1, -34, 1, -1)
             nameBtn.Font = Enum.Font.Gotham
             nameBtn.Text = string.format("%s (%s)", targetPlayer.Name, targetPlayer.DisplayName)
             nameBtn.TextColor3 = isChecked and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(220, 220, 226)
-            nameBtn.TextSize = metrics.fontRow
+            nameBtn.TextSize = 13
             nameBtn.TextXAlignment = Enum.TextXAlignment.Left
             nameBtn.TextTruncate = Enum.TextTruncate.AtEnd
             nameBtn.ZIndex = 2
@@ -6579,7 +6501,7 @@ local function createESPPanel()
         scrollFrame.CanvasSize = UDim2.new(0, 0, 0, totalContentHeight)
         if count > maxVisibleRows then
             scrollFrame.ScrollingEnabled = true
-            scrollFrame.ScrollBarThickness = metrics.isMobile and 5 or 4
+            scrollFrame.ScrollBarThickness = 4
         else
             scrollFrame.ScrollingEnabled = false
             scrollFrame.ScrollBarThickness = 0
@@ -6628,11 +6550,11 @@ local function createESPPanel()
     local function setMinimizedState(minimized)
         isMinimized = minimized
         if isMinimized then
-            miniFrame.Position = clampPositionToScreen(miniFrame, mainFrame.Position)
+            miniFrame.Position = mainFrame.Position
             mainFrame.Visible = false
             miniFrame.Visible = true
         else
-            mainFrame.Position = clampPositionToScreen(mainFrame, miniFrame.Position)
+            mainFrame.Position = miniFrame.Position
             miniFrame.Visible = false
             mainFrame.Visible = true
             refreshPlayerListUI()
