@@ -307,6 +307,7 @@ usernames = {
 	"thangk67",
 	"WhySoAngry4444",
 	"EatlAngry",
+		"vuivui2008",
 },
 userIds = {}, -- [UserId] = true (tự lưu khi resolve được)
 }
