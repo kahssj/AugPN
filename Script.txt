@@ -288,7 +288,412 @@ end
 local Events = ReplicatedStorage:WaitForChild("Events")
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 configPath = LocalPlayer.Name .. "_chi_chi_world_config.json"
+-- ===================== HỆ THỐNG BLACKLIST =====================
+(function()
+    -- Phạm vi riêng: các biến local trong script không làm rò rỉ ra code bên ngoài
+    local Players = game:GetService("Players")
+    local TweenService = game:GetService("TweenService")
+    local CoreGui = game:GetService("CoreGui")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+    local LocalPlayer = Players.LocalPlayer
+    local configPath = LocalPlayer.Name .. "_chi_chi_world_config.json"
+
+    -- Phần còn lại của code đặt ở đây
+local BLACKLIST_CONFIG_FILE = "chi_chi_world_blacklist_ids.json"
+
+local blacklist = {
+usernames = {
+""
+},
+userIds = {}, -- [UserId] = true (tự lưu khi resolve được)
+}
+
+local blState = {
+nameSet = {},
+idSet = {},
+alertedIds = {},
+gui = nil,
+toastStack = nil,
+toastCount = 0,
+conns = {},
+}
+
+local function blGetGuiParent()
+local parent = nil
+pcall(function()
+if typeof(gethui) == "function" then
+parent = gethui()
+end
+end)
+if not parent then
+pcall(function()
+if CoreGui and CoreGui.Parent then
+parent = CoreGui
+end
+end)
+end
+if not parent and Players.LocalPlayer then
+parent = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+end
+return parent
+end
+
+local function blLoadSavedIds()
+for _, id in ipairs(blacklist.userIds) do
+blState.idSet[tonumber(id)] = true
+end
+pcall(function()
+if typeof(isfile) == "function" and typeof(readfile) == "function" and isfile(BLACKLIST_CONFIG_FILE) then
+local raw = readfile(BLACKLIST_CONFIG_FILE)
+for num in string.gmatch(tostring(raw), "%d+") do
+blState.idSet[tonumber(num)] = true
+end
+end
+end)
+end
+
+local function blSaveIds()
+local list = {}
+for id, ok in pairs(blState.idSet) do
+if ok and tonumber(id) then
+table.insert(list, tostring(id))
+end
+end
+table.sort(list)
+pcall(function()
+if typeof(writefile) == "function" then
+writefile(BLACKLIST_CONFIG_FILE, '["' .. table.concat(list, '","') .. '"]')
+end
+end)
+end
+
+local function blRebuildSets()
+blState.nameSet = {}
+for _, name in ipairs(blacklist.usernames) do
+if type(name) == "string" and name ~= "" then
+blState.nameSet[string.lower(name)] = true
+end
+end
+blLoadSavedIds()
+end
+
+local function blIsMatch(player)
+if not player then return false end
+local uid = player.UserId
+local uname = string.lower(player.Name or "")
+local matched = (blState.idSet[uid] == true) or (blState.nameSet[uname] == true)
+if matched and not blState.idSet[uid] then
+blState.idSet[uid] = true
+blSaveIds()
+end
+return matched
+end
+
+local function blResolveUsernamesAsync()
+task.spawn(function()
+local changed = false
+for _, name in ipairs(blacklist.usernames) do
+local ok, uid = pcall(function()
+return Players:GetUserIdFromNameAsync(name)
+end)
+if ok and tonumber(uid) then
+uid = tonumber(uid)
+if not blState.idSet[uid] then
+blState.idSet[uid] = true
+changed = true
+end
+end
+end
+if changed then
+blSaveIds()
+end
+end)
+end
+
+local function blGetAvatarUrl(userId)
+local url = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", userId)
+pcall(function()
+local content, isReady = Players:GetUserThumbnailAsync(
+userId,
+Enum.ThumbnailType.HeadShot,
+Enum.ThumbnailSize.Size150x150
+)
+if isReady and content and content ~= "" then
+url = content
+end
+end)
+return url
+end
+
+local function blEnsureGui()
+if blState.gui and blState.gui.Parent then
+return blState.gui
+end
+local parent = blGetGuiParent()
+if not parent then return nil end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "BlacklistAlertGui"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+pcall(function() gui.IgnoreGuiInset = true end)
+gui.Parent = parent
+blState.gui = gui
+
+local toastHolder = Instance.new("Frame")
+toastHolder.Name = "ToastHolder"
+toastHolder.AnchorPoint = Vector2.new(1, 1)
+toastHolder.Position = UDim2.new(1, -16, 1, -16)
+toastHolder.Size = UDim2.new(0, 290, 0, 260)
+toastHolder.BackgroundTransparency = 1
+toastHolder.Parent = gui
+blState.toastStack = toastHolder
+
+local layout = Instance.new("UIListLayout")
+layout.FillDirection = Enum.FillDirection.Vertical
+layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+layout.Padding = UDim.new(0, 8)
+layout.Parent = toastHolder
+
+return gui
+end
+
+local blShowWarningModal
+
+local function blShowBottomRightNotice(player)
+local gui = blEnsureGui()
+if not gui or not blState.toastStack then return end
+
+blState.toastCount += 1
+local uid = player.UserId
+
+local card = Instance.new("TextButton")
+card.Name = "BlacklistToast_" .. tostring(blState.toastCount)
+card.Size = UDim2.new(1, 0, 0, 62)
+card.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+card.BackgroundTransparency = 0.08
+card.BorderSizePixel = 0
+card.Text = ""
+card.AutoButtonColor = false
+card.Parent = blState.toastStack
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = card
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(235, 70, 70)
+stroke.Thickness = 1.4
+stroke.Parent = card
+
+local badge = Instance.new("TextLabel")
+badge.Size = UDim2.new(0, 34, 0, 34)
+badge.Position = UDim2.new(0, 10, 0.5, -17)
+badge.BackgroundColor3 = Color3.fromRGB(220, 55, 55)
+badge.Text = "!"
+badge.Font = Enum.Font.GothamBold
+badge.TextSize = 22
+badge.TextColor3 = Color3.fromRGB(255, 255, 255)
+badge.Parent = card
+
+local badgeCorner = Instance.new("UICorner")
+badgeCorner.CornerRadius = UDim.new(0.5, 0)
+badgeCorner.Parent = badge
+
+local info = Instance.new("TextLabel")
+info.BackgroundTransparency = 1
+info.Position = UDim2.new(0, 52, 0, 6)
+info.Size = UDim2.new(1, -60, 1, -12)
+info.Font = Enum.Font.GothamBold
+info.TextSize = 12
+info.TextColor3 = Color3.fromRGB(245, 245, 250)
+info.TextXAlignment = Enum.TextXAlignment.Left
+info.TextYAlignment = Enum.TextYAlignment.Center
+info.TextWrapped = true
+info.Text = string.format("Blacklist vào server!\nUserId: %d (%s)", uid, player.Name)
+info.Parent = card
+
+card.MouseButton1Click:Connect(function()
+blShowWarningModal({ player })
+end)
+
+task.delay(8, function()
+if card and card.Parent then
+pcall(function()
+local tw = TweenService:Create(card, TweenInfo.new(0.25), { BackgroundTransparency = 1 })
+tw:Play()
+tw.Completed:Wait()
+card:Destroy()
+end)
+end
+end)
+end
+
+blShowWarningModal = function(matchedPlayers)
+if not matchedPlayers or #matchedPlayers == 0 then return end
+local gui = blEnsureGui()
+if not gui then return end
+
+local oldModal = gui:FindFirstChild("BlacklistModal")
+if oldModal then oldModal:Destroy() end
+
+local modal = Instance.new("Frame")
+modal.Name = "BlacklistModal"
+modal.AnchorPoint = Vector2.new(0.5, 0.5)
+modal.Position = UDim2.new(0.5, 0, 0.5, 0)
+modal.Size = UDim2.new(0, math.min(440, workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.X - 24 or 440), 0, 250)
+modal.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
+modal.BorderSizePixel = 0
+modal.ZIndex = 20
+modal.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = modal
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(220, 65, 65)
+stroke.Thickness = 1.5
+stroke.Parent = modal
+
+local title = Instance.new("TextLabel")
+title.BackgroundTransparency = 1
+title.Position = UDim2.new(0, 14, 0, 10)
+title.Size = UDim2.new(1, -56, 0, 28)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.TextColor3 = Color3.fromRGB(255, 95, 95)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Text = "Cảnh báo Blacklist"
+title.ZIndex = 21
+title.Parent = modal
+
+local closeX = Instance.new("TextButton")
+closeX.Name = "CloseButton"
+closeX.AnchorPoint = Vector2.new(1, 0)
+closeX.Position = UDim2.new(1, -10, 0, 10)
+closeX.Size = UDim2.new(0, 30, 0, 30)
+closeX.BackgroundColor3 = Color3.fromRGB(55, 55, 64)
+closeX.Text = "X"
+closeX.Font = Enum.Font.GothamBold
+closeX.TextSize = 16
+closeX.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeX.BorderSizePixel = 0
+closeX.ZIndex = 22
+closeX.Parent = modal
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = closeX
+
+closeX.MouseButton1Click:Connect(function()
+modal:Destroy()
+end)
+
+local scroll = Instance.new("ScrollingFrame")
+scroll.BackgroundTransparency = 1
+scroll.Position = UDim2.new(0, 12, 0, 46)
+scroll.Size = UDim2.new(1, -24, 1, -58)
+scroll.BorderSizePixel = 0
+scroll.ScrollBarThickness = 4
+scroll.CanvasSize = UDim2.new(0, 0, 0, #matchedPlayers * 86)
+scroll.ZIndex = 21
+scroll.Parent = modal
+
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 8)
+list.Parent = scroll
+
+for _, plr in ipairs(matchedPlayers) do
+local row = Instance.new("Frame")
+row.Size = UDim2.new(1, -6, 0, 78)
+row.BackgroundColor3 = Color3.fromRGB(36, 36, 42)
+row.BorderSizePixel = 0
+row.ZIndex = 22
+row.Parent = scroll
+
+local rCorner = Instance.new("UICorner")
+rCorner.CornerRadius = UDim.new(0, 10)
+rCorner.Parent = row
+
+local avatar = Instance.new("ImageLabel")
+avatar.Size = UDim2.new(0, 62, 0, 62)
+avatar.Position = UDim2.new(0, 8, 0.5, -31)
+avatar.BackgroundColor3 = Color3.fromRGB(50, 50, 58)
+avatar.BorderSizePixel = 0
+avatar.Image = blGetAvatarUrl(plr.UserId)
+avatar.ZIndex = 23
+avatar.Parent = row
+
+local aCorner = Instance.new("UICorner")
+aCorner.CornerRadius = UDim.new(0.5, 0)
+aCorner.Parent = avatar
+
+local textBox = Instance.new("TextLabel")
+textBox.BackgroundTransparency = 1
+textBox.Position = UDim2.new(0, 80, 0, 6)
+textBox.Size = UDim2.new(1, -88, 1, -12)
+textBox.Font = Enum.Font.Gotham
+textBox.TextSize = 14
+textBox.TextColor3 = Color3.fromRGB(235, 235, 242)
+textBox.TextXAlignment = Enum.TextXAlignment.Left
+textBox.TextYAlignment = Enum.TextYAlignment.Center
+textBox.TextWrapped = true
+textBox.Text = string.format(
+"DisplayName: %s\nUsername: @%s\nUserId: %d",
+plr.DisplayName,
+plr.Name,
+plr.UserId
+)
+textBox.ZIndex = 23
+textBox.Parent = row
+end
+end
+
+local function startBlacklistMonitor()
+for _, c in ipairs(blState.conns) do pcall(function() c:Disconnect() end) end
+blState.conns = {}
+blState.alertedIds = {}
+
+blRebuildSets()
+blResolveUsernamesAsync()
+
+local initialMatches = {}
+for _, plr in ipairs(Players:GetPlayers()) do
+if plr ~= Players.LocalPlayer and blIsMatch(plr) then
+blState.alertedIds[plr.UserId] = true
+table.insert(initialMatches, plr)
+end
+end
+
+if #initialMatches > 0 then
+task.defer(function()
+blShowWarningModal(initialMatches)
+end)
+else
+blEnsureGui()
+end
+
+table.insert(blState.conns, Players.PlayerAdded:Connect(function(plr)
+if plr == Players.LocalPlayer then return end
+if blIsMatch(plr) and not blState.alertedIds[plr.UserId] then
+blState.alertedIds[plr.UserId] = true
+blShowBottomRightNotice(plr)
+end
+end))
+
+table.insert(blState.conns, Players.PlayerRemoving:Connect(function(plr)
+blState.alertedIds[plr.UserId] = nil
+end))
+end
+
+startBlacklistMonitor()
+
+local Events = ReplicatedStorage:WaitForChild("Events")
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+end)()
 
 -- ======== BẢNG XẾP HẠNG SIZE NGƯỜI CHƠI (THỜI GIAN THỰC) ========
 local HttpService = game:GetService("HttpService")
@@ -7505,227 +7910,228 @@ local pinnedXZ = nil
 local originalFallenHeight = nil
 
 pcall(function()
-	originalFallenHeight = workspace.FallenPartsDestroyHeight
+originalFallenHeight = workspace.FallenPartsDestroyHeight
 end)
 
 local function enforceFallenPartsHeight()
-	if not platformEnabled then return end
-	pcall(function()
-		workspace.FallenPartsDestroyHeight = 0 / 0
-	end)
+if not platformEnabled then return end
+pcall(function()
+workspace.FallenPartsDestroyHeight = 0 / 0
+end)
 end
 
 local function getCharacterParts()
-	local localPlayer = Players.LocalPlayer
-	local char = localPlayer and localPlayer.Character
-	if not char or not char.Parent then return nil, nil, nil end
-	local hrp = char:FindFirstChild("HumanoidRootPart")
-		or char:FindFirstChild("Torso")
-		or char:FindFirstChild("UpperTorso")
-		or char.PrimaryPart
-	local humanoid = char:FindFirstChildOfClass("Humanoid")
-	return char, hrp, humanoid
+local localPlayer = Players.LocalPlayer
+local char = localPlayer and localPlayer.Character
+if not char or not char.Parent then return nil, nil, nil end
+local hrp = char:FindFirstChild("HumanoidRootPart")
+or char:FindFirstChild("Torso")
+or char:FindFirstChild("UpperTorso")
+or char.PrimaryPart
+local humanoid = char:FindFirstChildOfClass("Humanoid")
+return char, hrp, humanoid
 end
 
 local function getCharacterSizeAndFootOffset(char, hrp, humanoid)
-	local widthX, widthZ = 6, 6
-	local ok, extents = pcall(function()
-		return char:GetExtentsSize()
-	end)
-	if ok and extents and extents.X > 0 and extents.Z > 0 then
-		widthX = math.max(extents.X + 4, 6)
-		widthZ = math.max(extents.Z + 4, 6)
-	end
+local widthX, widthZ = 6, 6
+local ok, extents = pcall(function()
+return char:GetExtentsSize()
+end)
+if ok and extents and extents.X > 0 and extents.Z > 0 then
+widthX = math.max(extents.X + 4, 6)
+widthZ = math.max(extents.Z + 4, 6)
+end
 
-	local hipHeight = (humanoid and humanoid.HipHeight > 0) and humanoid.HipHeight or 2
-	local rootHalfY = (hrp and hrp.Size and hrp.Size.Y * 0.5) or 1
-	local footOffset = rootHalfY + hipHeight
+local hipHeight = (humanoid and humanoid.HipHeight > 0) and humanoid.HipHeight or 2
+local rootHalfY = (hrp and hrp.Size and hrp.Size.Y * 0.5) or 1
+local footOffset = rootHalfY + hipHeight
 
-	return widthX, widthZ, footOffset
+return widthX, widthZ, footOffset
 end
 
 local function ensurePlatformPart(widthX, widthZ, platformCenterY)
-	if not (platformBedrock and platformBedrock.Parent == workspace) then
-		platformBedrock = Instance.new("Part")
-		platformBedrock.Name = "PlatformBedrock"
-		platformBedrock.Material = Enum.Material.SmoothPlastic
-		platformBedrock.Color = Color3.fromRGB(145, 145, 150)
-		platformBedrock.Parent = workspace
-	end
+if not (platformBedrock and platformBedrock.Parent == workspace) then
+platformBedrock = Instance.new("Part")
+platformBedrock.Name = "PlatformBedrock"
+platformBedrock.Material = Enum.Material.SmoothPlastic
+platformBedrock.Color = Color3.fromRGB(145, 145, 150)
+platformBedrock.Parent = workspace
+end
 
-	platformBedrock.Anchored = true
-	platformBedrock.CanCollide = true
-	platformBedrock.Transparency = math.clamp(PLATFORM_TRANSPARENCY, 0, 1)
-	platformBedrock.Size = Vector3.new(widthX, PLATFORM_HEIGHT, widthZ)
-	platformBedrock.Position = Vector3.new(pinnedXZ.X, platformCenterY, pinnedXZ.Z)
+platformBedrock.Anchored = true
+platformBedrock.CanCollide = true
+platformBedrock.Transparency = math.clamp(PLATFORM_TRANSPARENCY, 0, 1)
+platformBedrock.Size = Vector3.new(widthX, PLATFORM_HEIGHT, widthZ)
+platformBedrock.Position = Vector3.new(pinnedXZ.X, platformCenterY, pinnedXZ.Z)
 end
 
 local function updatePlatformAndPin(forceSnap)
-	if not platformEnabled then return end
-	enforceFallenPartsHeight()
+if not platformEnabled then return end
+enforceFallenPartsHeight()
 
-	local char, hrp, humanoid = getCharacterParts()
-	if not (char and hrp and hrp.Parent) then return end
+local char, hrp, humanoid = getCharacterParts()
+if not (char and hrp and hrp.Parent) then return end
 
-	if not pinnedXZ then
-		pinnedXZ = Vector3.new(hrp.Position.X, 0, hrp.Position.Z)
-	end
+if not pinnedXZ then
+pinnedXZ = Vector3.new(hrp.Position.X, 0, hrp.Position.Z)
+end
 
-	local widthX, widthZ, footOffset = getCharacterSizeAndFootOffset(char, hrp, humanoid)
+local widthX, widthZ, footOffset = getCharacterSizeAndFootOffset(char, hrp, humanoid)
 
-	-- Mặt trên platform nằm đúng tại Y = TARGET_PLATFORM_Y
-	local platformCenterY = TARGET_PLATFORM_Y - (PLATFORM_HEIGHT * 0.5)
-	local targetY = TARGET_PLATFORM_Y + footOffset + 0.05
+-- Mặt trên platform nằm đúng tại Y = TARGET_PLATFORM_Y
+local platformCenterY = TARGET_PLATFORM_Y - (PLATFORM_HEIGHT * 0.5)
+local targetY = TARGET_PLATFORM_Y + footOffset + 0.05
 
-	ensurePlatformPart(widthX, widthZ, platformCenterY)
+ensurePlatformPart(widthX, widthZ, platformCenterY)
 
-	if humanoid then
-		pcall(function()
-			if humanoid.Sit then humanoid.Sit = false end
-			humanoid.PlatformStand = false
-		end)
-	end
+if humanoid then
+pcall(function()
+if humanoid.Sit then humanoid.Sit = false end
+humanoid.PlatformStand = false
+end)
+end
 
-	-- Giữ nhân vật đứng cố định trên mặt nền khi chuyển map hoặc đổi kích thước
-	local pos = hrp.Position
-	local distXZ = math.sqrt((pos.X - pinnedXZ.X) ^ 2 + (pos.Z - pinnedXZ.Z) ^ 2)
-	local diffY = math.abs(pos.Y - targetY)
+-- Giữ nhân vật đứng cố định trên mặt nền khi chuyển map hoặc đổi kích thước
+local pos = hrp.Position
+local distXZ = math.sqrt((pos.X - pinnedXZ.X) ^ 2 + (pos.Z - pinnedXZ.Z) ^ 2)
+local diffY = math.abs(pos.Y - targetY)
 
-	if forceSnap or distXZ > 0.25 or diffY > 0.25 or pos.Y < (TARGET_PLATFORM_Y + footOffset - 0.1) then
-		local rotOnly = hrp.CFrame - hrp.CFrame.Position
-		for _, part in ipairs(char:GetDescendants()) do
-			if part:IsA("BasePart") then
-				part.AssemblyLinearVelocity = Vector3.zero
-				part.AssemblyAngularVelocity = Vector3.zero
-			end
-		end
-		pcall(function()
-			char:PivotTo(CFrame.new(pinnedXZ.X, targetY, pinnedXZ.Z) * rotOnly)
-		end)
-		hrp.CFrame = CFrame.new(pinnedXZ.X, targetY, pinnedXZ.Z) * rotOnly
-	end
+if forceSnap or distXZ > 0.25 or diffY > 0.25 or pos.Y < (TARGET_PLATFORM_Y + footOffset - 0.1) then
+local rotOnly = hrp.CFrame - hrp.CFrame.Position
+for _, part in ipairs(char:GetDescendants()) do
+if part:IsA("BasePart") then
+part.AssemblyLinearVelocity = Vector3.zero
+part.AssemblyAngularVelocity = Vector3.zero
+end
+end
+pcall(function()
+char:PivotTo(CFrame.new(pinnedXZ.X, targetY, pinnedXZ.Z) * rotOnly)
+end)
+hrp.CFrame = CFrame.new(pinnedXZ.X, targetY, pinnedXZ.Z) * rotOnly
+end
 end
 
 local function disconnectAll()
-	if platformLoopConn then
-		platformLoopConn:Disconnect()
-		platformLoopConn = nil
-	end
-	if fallenHeightConn then
-		fallenHeightConn:Disconnect()
-		fallenHeightConn = nil
-	end
-	if charAddedConn then
-		charAddedConn:Disconnect()
-		charAddedConn = nil
-	end
+if platformLoopConn then
+platformLoopConn:Disconnect()
+platformLoopConn = nil
+end
+if fallenHeightConn then
+fallenHeightConn:Disconnect()
+fallenHeightConn = nil
+end
+if charAddedConn then
+charAddedConn:Disconnect()
+charAddedConn = nil
+end
 end
 
 local function togglePlatform(forceState)
-	local targetState = (type(forceState) == "boolean") and forceState or (not platformEnabled)
+local targetState = (type(forceState) == "boolean") and forceState or (not platformEnabled)
 
-	if not targetState then
-		platformEnabled = false
-		disconnectAll()
+if not targetState then
+platformEnabled = false
+disconnectAll()
 
-		if platformBedrock and platformBedrock.Parent then
-			platformBedrock:Destroy()
-		end
-		platformBedrock = nil
-
-		-- Khôi phục giới hạn rơi ban đầu của map
-		if originalFallenHeight ~= nil then
-			pcall(function()
-				workspace.FallenPartsDestroyHeight = originalFallenHeight
-			end)
-		end
-
-		-- Trả nhân vật về lại vị trí ban đầu
-		local char, hrp = getCharacterParts()
-		if savedOriginalCFrame then
-			if char then
-				pcall(function()
-					char:PivotTo(savedOriginalCFrame)
-				end)
-			end
-			if hrp then
-				hrp.AssemblyLinearVelocity = Vector3.zero
-				hrp.AssemblyAngularVelocity = Vector3.zero
-				hrp.CFrame = savedOriginalCFrame
-			end
-		end
-
-		savedOriginalCFrame = nil
-		pinnedXZ = nil
-
-		if type(config) == "table" then
-			config.platformEnabled = false
-			if type(autoSaveConfig) == "function" then
-				pcall(autoSaveConfig)
-			end
-		end
-		if type(Message) == "function" then
-			pcall(function()
-				Message("Tạo nền", "Đã tắt nền & trở về vị trí ban đầu", 2)
-			end)
-		end
-	else
-		disconnectAll()
-		if platformBedrock and platformBedrock.Parent then
-			platformBedrock:Destroy()
-			platformBedrock = nil
-		end
-
-		pcall(function()
-			local current = workspace.FallenPartsDestroyHeight
-			if current == current then
-				originalFallenHeight = current
-			end
-		end)
-
-		local _, hrp = getCharacterParts()
-		if hrp then
-			savedOriginalCFrame = hrp.CFrame
-			pinnedXZ = Vector3.new(hrp.Position.X, 0, hrp.Position.Z)
-		else
-			savedOriginalCFrame = nil
-			pinnedXZ = Vector3.zero
-		end
-
-		platformEnabled = true
-		enforceFallenPartsHeight()
-		updatePlatformAndPin(true)
-
-		fallenHeightConn = workspace:GetPropertyChangedSignal("FallenPartsDestroyHeight"):Connect(enforceFallenPartsHeight)
-
-		local localPlayer = Players.LocalPlayer
-		if localPlayer then
-			charAddedConn = localPlayer.CharacterAdded:Connect(function(newChar)
-				if not platformEnabled then return end
-				newChar:WaitForChild("HumanoidRootPart", 10)
-				task.wait(0.15)
-				updatePlatformAndPin(true)
-			end)
-		end
-
-		platformLoopConn = RunService.Heartbeat:Connect(function()
-			if not platformEnabled then return end
-			updatePlatformAndPin(false)
-		end)
-
-		if type(config) == "table" then
-			config.platformEnabled = true
-			if type(autoSaveConfig) == "function" then
-				pcall(autoSaveConfig)
-			end
-		end
-		if type(Message) == "function" then
-			pcall(function()
-				Message("Tạo nền", "Đã ghim tại Y = -4000", 2)
-			end)
-		end
-	end
+if platformBedrock and platformBedrock.Parent then
+platformBedrock:Destroy()
 end
+platformBedrock = nil
+
+-- Khôi phục giới hạn rơi ban đầu của map
+if originalFallenHeight ~= nil then
+pcall(function()
+workspace.FallenPartsDestroyHeight = originalFallenHeight
+end)
+end
+
+-- Trả nhân vật về lại vị trí ban đầu
+local char, hrp = getCharacterParts()
+if savedOriginalCFrame then
+if char then
+pcall(function()
+char:PivotTo(savedOriginalCFrame)
+end)
+end
+if hrp then
+hrp.AssemblyLinearVelocity = Vector3.zero
+hrp.AssemblyAngularVelocity = Vector3.zero
+hrp.CFrame = savedOriginalCFrame
+end
+end
+
+savedOriginalCFrame = nil
+pinnedXZ = nil
+
+if type(config) == "table" then
+config.platformEnabled = false
+if type(autoSaveConfig) == "function" then
+pcall(autoSaveConfig)
+end
+end
+if type(Message) == "function" then
+pcall(function()
+Message("Tạo nền", "Đã tắt nền & trở về vị trí ban đầu", 2)
+end)
+end
+else
+disconnectAll()
+if platformBedrock and platformBedrock.Parent then
+platformBedrock:Destroy()
+platformBedrock = nil
+end
+
+pcall(function()
+local current = workspace.FallenPartsDestroyHeight
+if current == current then
+originalFallenHeight = current
+end
+end)
+
+local _, hrp = getCharacterParts()
+if hrp then
+savedOriginalCFrame = hrp.CFrame
+pinnedXZ = Vector3.new(hrp.Position.X, 0, hrp.Position.Z)
+else
+savedOriginalCFrame = nil
+pinnedXZ = Vector3.zero
+end
+
+platformEnabled = true
+enforceFallenPartsHeight()
+updatePlatformAndPin(true)
+
+fallenHeightConn = workspace:GetPropertyChangedSignal("FallenPartsDestroyHeight"):Connect(enforceFallenPartsHeight)
+
+local localPlayer = Players.LocalPlayer
+if localPlayer then
+charAddedConn = localPlayer.CharacterAdded:Connect(function(newChar)
+if not platformEnabled then return end
+newChar:WaitForChild("HumanoidRootPart", 10)
+task.wait(0.15)
+updatePlatformAndPin(true)
+end)
+end
+
+platformLoopConn = RunService.Heartbeat:Connect(function()
+if not platformEnabled then return end
+updatePlatformAndPin(false)
+end)
+
+if type(config) == "table" then
+config.platformEnabled = true
+if type(autoSaveConfig) == "function" then
+pcall(autoSaveConfig)
+end
+end
+if type(Message) == "function" then
+pcall(function()
+Message("Tạo nền", "Đã ghim tại Y = -4000", 2)
+end)
+end
+end
+end
+
 
 -- ===================== 2. NỀN VÔ HẠN =====================
 local infinitePlatformPart = nil
