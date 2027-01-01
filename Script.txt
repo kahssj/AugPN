@@ -37,6 +37,7 @@ usernames = {
 	"thangk67",
 	"WhySoAngry4444",
 	"EatIfAngry",
+	"jinomoto_0"
 },
 userIds = {}, -- [UserId] = true (tự lưu khi resolve được)
 }
@@ -11030,7 +11031,7 @@ local _PRESET_ANIM_SETS = {
     _title.Size = UDim2.new(1, -80, 0, 28)
     _title.Position = UDim2.new(0, 14, 0, 6)
     _title.BackgroundTransparency = 1
-    _title.Text = "COPY ANIM"
+    _title.Text = "Animation"
     _title.TextColor3 = Color3.fromRGB(210, 240, 250)
     _title.Font = Enum.Font.GothamBold
     _title.TextSize = 14
